@@ -386,31 +386,26 @@ Textfassung von Seite und Objektbaum: `~/Sciebo/hhu/eidl-26/ilias/` (analog zu
      Seiten. Die Stelle ist die Patch-Schicht in `_site/vendor/install_template.py`, die
      schon `aside` zu `div` macht. Kein `<h3>`: das belastete die Hierarchie um 111
      Überschriften.
-  2. **Vier Bild-Tags fehlen im Hydrations-Wächter**: `og:image:width`, `og:image:height`,
-     `og:image:alt` und `twitter:image:alt` stehen ausgeliefert im Markup und nach der
-     Hydration nicht mehr im DOM. `GESCHUETZT` in `tools/hydration.py` ist gegen Theme
-     1.4.1 gebaut. Dazu die Regel, die der Befund eigentlich ist: **Wer Theme oder mystmd
-     anhebt, erhebt diese Liste neu — am gerenderten DOM.**
-  3. **Alle 15 Links auf das Schwesterbuch `ds-skript` stehen ohne Schrägstrich** und
-     laufen in eine 302. Reine Schreibarbeit in den Quellen; `tools/trailing_slash.py`
-     fasst nur die eigene Seite an.
-  4. **329 Pilcrow-Zeichen in der Extraktion**, eins je Überschrift, weil der Anker einen
-     echten Textknoten „¶" trägt. Behebung: CSS `::after`.
-  5. **`redirects` für die Umbenennung vom 2026-11-04.** `/latente-raeume/` ist 404,
-     `/latente-raeume-geometrisch/` ist 200. Theme 2.1.1 bringt die Template-Option mit
-     (`"quelle:ziel"`); es ist ein `meta refresh` und keine 301, für eine umbenannte
-     Kapitelseite genügt das.
-  6. **Drei inhaltliche Eingriffe, Konrads Entscheidung** (§7 des Berichts): eine
+  2. **329 Pilcrow-Zeichen in der Extraktion**, eins je Überschrift, weil der Anker einen
+     echten Textknoten „¶" trägt. Behebung: CSS `::after`, derselbe Eingriffsort wie 1.
+  3. **Die alte Adresse `/latente-raeume/` bleibt 404** — und die Template-Option
+     `redirects` von Theme 2.x hilft nicht: Am 2026-11-29 mit beiden Schreibweisen
+     ausprobiert (`quelle:ziel` und `/quelle:/ziel`), der Bau legt keine Seite an. Das
+     Theme liest die Option erst im laufenden Server (`myst start`), nicht beim statischen
+     Bau; der Eintrag ist wieder draußen. Wer die Adresse doch auffangen will, braucht
+     einen eigenen Schritt im `pages`-Job, der eine Seite mit `meta refresh` und Canonical
+     schreibt. Lohnt sich nur, falls die Adresse noch jemand aufruft.
+  4. **Drei inhaltliche Eingriffe, Konrads Entscheidung** (§7 des Berichts): eine
      Übersichtstabelle in `/aktivierungsfunktionen/` (84 Impressionen, Position 15,2, null
      Klicks — und tanh und Softmax kommen im Text nicht vor); der Erratum-Kasten in
      `/backpropagation/` ans Kapitelende (125 der ersten 200 Wörter sind Richtigstellung
      zu Minute 1:26 der Aufzeichnung); in `/transformer/` das Kernthema vor die
      BLEU-Geschichte. Dazu, falls gewollt: eine Zusammenfassung je Kapitel (bisher null von
      33) und `id` an den 69 Glossarbegriffen (bisher keine Sprungmarke möglich).
-  7. DOI über Zenodo, dann ORCID, dann OERSI/ORCA.nrw und Wikidata (`P800` am Item
+  5. DOI über Zenodo, dann ORCID, dann OERSI/ORCA.nrw und Wikidata (`P800` am Item
      Q102659059). Neues Argument dafür: die Zufallskennung `131e30` im Hostnamen ist nicht
      stabil.
-  8. Nicht behebbar, nur zu wissen: Eigene Cache-Header gibt GitLab Pages nicht her (keine
+  6. Nicht behebbar, nur zu wissen: Eigene Cache-Header gibt GitLab Pages nicht her (keine
      `_headers`-Datei), und die Dublette `perzeptron-trainieren` / `vortrainierte-modelle`
      hängt an der 302 ohne Schrägstrich, die dokumentiertes GitLab-Verhalten ist.
 - [ ] **Offene Befunde aus dem SEO-Audit vom 2026-11-03** (Bericht nicht im Repo; Auslieferung,
