@@ -124,6 +124,14 @@ nichts, außer daß eine Messung grün aussieht.
 Die bewahrten Knoten, und warum das die mobile Layoutverschiebung mitnimmt
 --------------------------------------------------------------------------
 
+**Die Liste ist eine Bestandsaufnahme und gilt nur für das Theme, gegen das sie erhoben
+wurde.** Am 2026-11-29 fiel auf, daß sie seit dem Umstieg auf 2.1.1 unvollständig war:
+Ausgeliefert wurden zehn OG-Tags, nach der Hydration standen sieben – `og:image:width`,
+`og:image:height`, `og:image:alt` und `twitter:image:alt` fehlten. Anders als `og:image`
+selbst haben sie keinen Weg über die Nutzlast, der sie zurückholt. Seitdem stehen sie
+hier. **Wer Theme oder mystmd anhebt, erhebt diese Liste neu, am gerenderten DOM** – mit
+`--check-rendered` und einem Vergleich der Tag-Zahl roh gegen gerendert.
+
 `GESCHUETZT` sind Tags, die sich aus ihren Attributen neu bauen lassen. `BEWAHRT` sind
 Knoten mit *Inhalt*, die man nur zurückhängen kann: der `ld+json`-Block und die zwei
 Stylesheets `id="bildmasse"` (aus `image_dims.py`) und `id="gliederungsplatz"` (aus
@@ -221,12 +229,14 @@ GESCHUETZT = (
     (
         re.compile(
             r'<meta\b[^>]*\bproperty="(?:og:url|og:site_name|og:type|og:locale'
+            r'|og:image:width|og:image:height|og:image:alt'
             r'|article:modified_time)"[^>]*>',
             re.I,
         ),
         ("property",),
     ),
-    (re.compile(r'<meta\b[^>]*\bname="twitter:card"[^>]*>', re.I), ("name",)),
+    (re.compile(r'<meta\b[^>]*\bname="(?:twitter:card|twitter:image:alt)"[^>]*>', re.I),
+     ("name",)),
     (re.compile(r'<link\b[^>]*\btype="text/markdown"[^>]*>', re.I), ("rel", "type")),
 )
 
