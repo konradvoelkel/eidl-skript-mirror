@@ -100,7 +100,7 @@ $$
 $$
 :::
 
-Schon mal irgendwo gesehen? Im Data-Science-Skript haben wir den *Informationsgehalt* (die Überraschung) eines Ereignisses mit Wahrscheinlichkeit $p$ als $-\log p$ definiert und die *Entropie* als erwartete Überraschung ([Informationsgehalt](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/erwartungswert#informationsgehalt), [Entropie](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/erwartungswert#entropie)). Der Logarithmus steht dort aus einem Grund, der uns noch oft nützen wird: Für unabhängige Ereignisse multiplizieren sich die Wahrscheinlichkeiten, und $\log$ macht daraus eine Summe. Zwei Überraschungen addieren sich. Ein fairer Münzwurf ist $1$ bit Überraschung, eine 6 beim Würfeln $\log_2 6 \approx 2{,}58$ bit, beides zusammen $3{,}58$ bit.
+Schon mal irgendwo gesehen? Im Data-Science-Skript haben wir den *Informationsgehalt* (die Überraschung) eines Ereignisses mit Wahrscheinlichkeit $p$ als $-\log p$ definiert und die *Entropie* als erwartete Überraschung ([Informationsgehalt](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/erwartungswert/#informationsgehalt), [Entropie](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/erwartungswert/#entropie)). Der Logarithmus steht dort aus einem Grund, der uns noch oft nützen wird: Für unabhängige Ereignisse multiplizieren sich die Wahrscheinlichkeiten, und $\log$ macht daraus eine Summe. Zwei Überraschungen addieren sich. Ein fairer Münzwurf ist $1$ bit Überraschung, eine 6 beim Würfeln $\log_2 6 \approx 2{,}58$ bit, beides zusammen $3{,}58$ bit.
 
 Der Logit selbst ist eine Differenz zweier Überraschungen: Mit $I(A) := -\ln P(A)$ ist
 
@@ -116,7 +116,7 @@ $$
 H'(p) = -\ln p - 1 + \ln(1-p) + 1 = -\operatorname{logit}(p).
 $$
 
-Verschiebt man also Wahrscheinlichkeit zum Erfolg, ändert sich die Entropie um die Differenz der beiden Überraschungen. Für $p < \tfrac12$ wächst sie, für $p > \tfrac12$ sinkt sie, und am Maximum $H(\tfrac12) = 1 \text{ bit} \approx 0{,}69 \text{ nat}$ ist die Steigung $0$ (im DS-Skript: [Die binäre Entropiefunktion](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/wichtigste-diskrete-verteilungen#die-bin-re-entropiefunktion)).
+Verschiebt man also Wahrscheinlichkeit zum Erfolg, ändert sich die Entropie um die Differenz der beiden Überraschungen. Für $p < \tfrac12$ wächst sie, für $p > \tfrac12$ sinkt sie, und am Maximum $H(\tfrac12) = 1 \text{ bit} \approx 0{,}69 \text{ nat}$ ist die Steigung $0$ (im DS-Skript: [Die binäre Entropiefunktion](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/wichtigste-diskrete-verteilungen/#die-bin-re-entropiefunktion)).
 
 Vor allem addieren sich Logits. Die Bayes-Formel in Odds-Form lautet logarithmiert
 
@@ -321,7 +321,7 @@ criterion = nn.BCELoss()  # <---
 optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
 ```
 
-Der Rest der Trainingsschleife bleibt identisch. `BCELoss` ist die *binäre Kreuzentropie*: die erwartete Überraschung, wenn man mit den vorhergesagten Wahrscheinlichkeiten $(\sigma(\hat{y}), 1 - \sigma(\hat{y}))$ rechnet, die Wahrheit aber $(y, 1 - y)$ ist. Sie ist bis auf eine Konstante die Kullback-Leibler-Divergenz aus dem [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/relative-entropie) (dort $H(p \Vert r)$ geschrieben); den genauen Zusammenhang und woher diese Loss-Funktion *kommt*, klärt das nächste Kapitel.
+Der Rest der Trainingsschleife bleibt identisch. `BCELoss` ist die *binäre Kreuzentropie*: die erwartete Überraschung, wenn man mit den vorhergesagten Wahrscheinlichkeiten $(\sigma(\hat{y}), 1 - \sigma(\hat{y}))$ rechnet, die Wahrheit aber $(y, 1 - y)$ ist. Sie ist bis auf eine Konstante die Kullback-Leibler-Divergenz aus dem [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/relative-entropie/) (dort $H(p \Vert r)$ geschrieben); den genauen Zusammenhang und woher diese Loss-Funktion *kommt*, klärt das nächste Kapitel.
 
 ## Weg von der 2-Klassen-Gesellschaft: Softmax
 

@@ -86,13 +86,13 @@ Umgekehrt lässt sich jedes ReLU-Netz auch als Entscheidungsbaum schreiben: Jede
 
 ## Approximieren heißt nicht generalisieren
 
-Die Sätze oben sagen: Ein ausreichend großes Netz *kann* jede Funktion darstellen. Sie sagen nichts darüber, ob das Training die *richtige* findet. Ein Netz mit mehr Parametern als Trainingsbeispielen kann insbesondere jeden Trainingsdatensatz exakt treffen, samt Rauschen. Nach der Lehre aus dem [Data-Science-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression) müsste es dann hoffnungslos overfitten: die Trainingsdaten samt Rauschen auswendig lernen und auf neuen Daten schlecht sein. Moderne Netze haben aber oft viel mehr Parameter als Trainingsbeispiele und generalisieren trotzdem gut. Wie passt das zusammen?
+Die Sätze oben sagen: Ein ausreichend großes Netz *kann* jede Funktion darstellen. Sie sagen nichts darüber, ob das Training die *richtige* findet. Ein Netz mit mehr Parametern als Trainingsbeispielen kann insbesondere jeden Trainingsdatensatz exakt treffen, samt Rauschen. Nach der Lehre aus dem [Data-Science-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression/) müsste es dann hoffnungslos overfitten: die Trainingsdaten samt Rauschen auswendig lernen und auf neuen Daten schlecht sein. Moderne Netze haben aber oft viel mehr Parameter als Trainingsbeispiele und generalisieren trotzdem gut. Wie passt das zusammen?
 
 Ein Teil der Antwort ist ein Phänomen namens **Double Descent**, und es lässt sich schon an der polynomialen Regression vollständig verstehen, ganz ohne neuronales Netz.
 
 ### Die klassische U-Kurve
 
-Wir nehmen $n = 15$ Punkte $x_i$ gleichverteilt aus $[-1, 1]$ und $y_i = \sin(\pi x_i) + \varepsilon_i$ mit normalverteiltem Rauschen, $\sigma = 0{,}2$. Als Merkmale nehmen wir die ersten $p$ Legendre-Polynome $P_0, \dots, P_{p-1}$ – das sind Polynome vom Grad $0$ bis $p - 1$, die auf $[-1, 1]$ zueinander orthogonal sind; dieselben Funktionen wie bei der [polynomialen Regression im Data-Science-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression#lineare-regression), nur in einer numerisch gutmütigeren Basis. Mit der Designmatrix $A \in \mathbb{R}^{n \times p}$, $A_{ik} = P_k(x_i)$, suchen wir Gewichte $w$ mit $Aw \approx y$ im Sinne kleinster Quadrate.
+Wir nehmen $n = 15$ Punkte $x_i$ gleichverteilt aus $[-1, 1]$ und $y_i = \sin(\pi x_i) + \varepsilon_i$ mit normalverteiltem Rauschen, $\sigma = 0{,}2$. Als Merkmale nehmen wir die ersten $p$ Legendre-Polynome $P_0, \dots, P_{p-1}$ – das sind Polynome vom Grad $0$ bis $p - 1$, die auf $[-1, 1]$ zueinander orthogonal sind; dieselben Funktionen wie bei der [polynomialen Regression im Data-Science-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression/#lineare-regression), nur in einer numerisch gutmütigeren Basis. Mit der Designmatrix $A \in \mathbb{R}^{n \times p}$, $A_{ik} = P_k(x_i)$, suchen wir Gewichte $w$ mit $Aw \approx y$ im Sinne kleinster Quadrate.
 
 Gemessen wird der **Testfehler**: der mittlere quadratische Abstand der gelernten Funktion zur wahren Funktion $\sin(\pi x)$ auf ganz $[-1, 1]$. Weil das von den gezogenen Punkten abhängt, wiederholen wir das Ganze für 200 Datensätze und nehmen den Median. Für $p \le n$ sieht man das Bekannte (linke Hälfte der Abbildung): Bei $p = 4$ ist der Testfehler mit $0{,}018$ am kleinsten, danach steigt er, während der Trainingsfehler weiter fällt. Das ist die klassische U-Kurve des Overfittens.
 
@@ -111,7 +111,7 @@ Der Grund ist lineare Algebra: Die Lösung $w = A^{-1} y$ ist nur so gutartig wi
 
 ### Der zweite Abstieg
 
-Für $p > n$ hat das Gleichungssystem $Aw = y$ **unendlich viele** Lösungen: Mit einer Lösung $w$ ist auch $w + v$ eine, für jedes $v$ im Kern von $A$ (d.h. $Av = 0$). Alle treffen die Trainingspunkte exakt; wir müssen also *wählen*. Die übliche Wahl ist die Lösung mit **minimaler Norm** $\|w\|$, die die Pseudoinverse liefert, $w^+ = A^+ y$. Sie ist auch der Grenzwert der Ridge-Regression für verschwindende Regularisierung ([Regularisierung im Data-Science-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression#regularisierung)).
+Für $p > n$ hat das Gleichungssystem $Aw = y$ **unendlich viele** Lösungen: Mit einer Lösung $w$ ist auch $w + v$ eine, für jedes $v$ im Kern von $A$ (d.h. $Av = 0$). Alle treffen die Trainingspunkte exakt; wir müssen also *wählen*. Die übliche Wahl ist die Lösung mit **minimaler Norm** $\|w\|$, die die Pseudoinverse liefert, $w^+ = A^+ y$. Sie ist auch der Grenzwert der Ridge-Regression für verschwindende Regularisierung ([Regularisierung im Data-Science-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression/#regularisierung)).
 
 Mit dieser Wahl fällt der Testfehler hinter der Spitze wieder: bei $p = 100$ auf $0{,}091$. Das ist der zweite Abstieg. Aber Vorsicht, die Abbildung zeigt zwei Dinge, die man gern unterschlägt:
 

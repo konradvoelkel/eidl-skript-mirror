@@ -72,7 +72,7 @@ $$
 \mathcal{L}(w) = \prod_{i=1}^N p(x_i)^{y_i}\,\bigl(1 - p(x_i)\bigr)^{1 - y_i}.
 $$
 
-Das Prinzip der **Maximum-Likelihood-Schätzung** ([DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/statistische-modelle#maximum-likelihood)): Wähle die Parameter, unter denen die beobachteten Daten am wahrscheinlichsten sind. Ein Produkt aus $N$ Faktoren zwischen $0$ und $1$ ist unhandlich und numerisch schnell $0$; der Logarithmus macht daraus eine Summe, ohne die Lage des Maximums zu ändern, denn $\ln$ ist streng monoton wachsend:
+Das Prinzip der **Maximum-Likelihood-Schätzung** ([DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/statistische-modelle/#maximum-likelihood)): Wähle die Parameter, unter denen die beobachteten Daten am wahrscheinlichsten sind. Ein Produkt aus $N$ Faktoren zwischen $0$ und $1$ ist unhandlich und numerisch schnell $0$; der Logarithmus macht daraus eine Summe, ohne die Lage des Maximums zu ändern, denn $\ln$ ist streng monoton wachsend:
 
 $$
 \ln \mathcal{L}(w) = \sum_{i=1}^N \Bigl( y_i \ln p(x_i) + (1 - y_i) \ln\bigl(1 - p(x_i)\bigr) \Bigr).
@@ -87,7 +87,7 @@ $$
 \frac{2}{p} - \frac{1}{1 - p} = 0 \iff 2(1 - p) = p \iff p = \tfrac23 .
 $$
 
-Das ist der Anteil der Köpfe, und zugleich der Wert, an dem die binäre Kreuzentropie dieser drei Datenpunkte (mit konstanter Vorhersage $p$) minimal ist. Im DS-Skript steht dieselbe Rechnung ohne Logarithmus ([Welches $p$ passt am besten zu den Daten?](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/wichtigste-diskrete-verteilungen#welches-p-passt-am-besten-zu-den-daten)); vergleichen Sie, welche Variante angenehmer ist.
+Das ist der Anteil der Köpfe, und zugleich der Wert, an dem die binäre Kreuzentropie dieser drei Datenpunkte (mit konstanter Vorhersage $p$) minimal ist. Im DS-Skript steht dieselbe Rechnung ohne Logarithmus ([Welches $p$ passt am besten zu den Daten?](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/wichtigste-diskrete-verteilungen/#welches-p-passt-am-besten-zu-den-daten)); vergleichen Sie, welche Variante angenehmer ist.
 :::
 
 ### Kreuzentropie oder negative Log-Likelihood?
@@ -95,7 +95,7 @@ Das ist der Anteil der Köpfe, und zugleich der Wert, an dem die binäre Kreuzen
 Bei harten Labels $y \in \{0, 1\}$ liefern beide Begriffe dieselbe Zahl, gemeint sind aber zwei verschiedene Dinge.
 
 Die **Kreuzentropie** misst, wie gut eine Verteilung $p$ eine Zielverteilung $q$ trifft,
-$\text{CE}(q, p) = -\sum_c q(c) \log p(c)$ (Definition und Zusammenhang mit Entropie und KL-Divergenz im [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/relative-entropie)). Das Label eines Datenpunkts ist die Zielverteilung $q = (1 - y,\, y)$, die Vorhersage des Modells ist $p = (1 - p(x),\, p(x))$, mit $p(1) = p(x)$ aus dem vorigen Abschnitt. Von den beiden Summanden bleibt je nach Label nur einer stehen:
+$\text{CE}(q, p) = -\sum_c q(c) \log p(c)$ (Definition und Zusammenhang mit Entropie und KL-Divergenz im [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/relative-entropie/)). Das Label eines Datenpunkts ist die Zielverteilung $q = (1 - y,\, y)$, die Vorhersage des Modells ist $p = (1 - p(x),\, p(x))$, mit $p(1) = p(x)$ aus dem vorigen Abschnitt. Von den beiden Summanden bleibt je nach Label nur einer stehen:
 
 $$
 \text{BCE}(q, p) = -(1 - y)\log\bigl(1 - p(x)\bigr) - y \log p(x)
@@ -135,7 +135,7 @@ Die Symmetrie ist kein Zufall: $\langle w, x \rangle$ ist in beiden Argumenten l
 3. Formel für $w$ ausrechnen (aus den Daten $x, y$),
 4. Kandidaten für $w$ ausprobieren – liegt ein Minimum vor?
 
-Für die lineare Regression mit MSE klappt das (die [Normalgleichungen](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression#kleinste-quadrate) aus Data Science). Schaffen wir das immer? Nein: Für die logistische Regression hat $L'(w) = 0$ keine geschlossene Lösung, und für tiefe Netze erst recht nicht.
+Für die lineare Regression mit MSE klappt das (die [Normalgleichungen](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression/#kleinste-quadrate) aus Data Science). Schaffen wir das immer? Nein: Für die logistische Regression hat $L'(w) = 0$ keine geschlossene Lösung, und für tiefe Netze erst recht nicht.
 
 **Approximativ**, ganz dumm:
 
@@ -154,7 +154,7 @@ $$
 L(w) = -\tfrac12\Bigl(\ln\bigl(1 - \sigma(-w)\bigr) + \ln \sigma(w)\Bigr) = -\ln \sigma(w)
 $$
 
-(wegen $1 - \sigma(-w) = \sigma(w)$). Diese Funktion fällt streng monoton in $w$ und nähert sich $0$ für $w \to \infty$, erreicht es aber nie: Es gibt kein Minimum. Jedes Verfahren, das $L$ verkleinert, schiebt $w$ immer weiter, weil ein steileres Sigmoid (größeres $\|w\|$, siehe [Kapitel „Neuron und Perzeptron“](../part-grundlagen/02-neuron-perzeptron.md)) den Datenpunkten immer mehr Wahrscheinlichkeit gibt. In der Praxis sieht das so aus: Der Loss sinkt und sinkt, die Gewichte wachsen, die Vorhersagen werden „sicherer“, ohne dass sich die Trenngerade noch bewegt. Abhilfe: ein Strafterm für $\|w\|$ (*Regularisierung*, wie bei der Ridge-Regression im [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression#regularisierung); in PyTorch `weight_decay` im Optimierer) oder einfach rechtzeitig aufhören.
+(wegen $1 - \sigma(-w) = \sigma(w)$). Diese Funktion fällt streng monoton in $w$ und nähert sich $0$ für $w \to \infty$, erreicht es aber nie: Es gibt kein Minimum. Jedes Verfahren, das $L$ verkleinert, schiebt $w$ immer weiter, weil ein steileres Sigmoid (größeres $\|w\|$, siehe [Kapitel „Neuron und Perzeptron“](../part-grundlagen/02-neuron-perzeptron.md)) den Datenpunkten immer mehr Wahrscheinlichkeit gibt. In der Praxis sieht das so aus: Der Loss sinkt und sinkt, die Gewichte wachsen, die Vorhersagen werden „sicherer“, ohne dass sich die Trenngerade noch bewegt. Abhilfe: ein Strafterm für $\|w\|$ (*Regularisierung*, wie bei der Ridge-Regression im [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/lineare-regression/#regularisierung); in PyTorch `weight_decay` im Optimierer) oder einfach rechtzeitig aufhören.
 
 Umgekehrt ist das der Vorteil gegenüber dem Perzeptron: Bei *nicht* trennbaren Daten hat die BCE ein Minimum, und die logistische Regression liefert eine sinnvolle Antwort, wo die Perzeptronregel nie terminiert.
 :::
@@ -179,7 +179,7 @@ $$
 D_{KL}(q \Vert p) = q(0)\log\frac{q(0)}{p(0)} + q(1)\log\frac{q(1)}{p(1)}
 $$
 
-ist die Kullback-Leibler-Divergenz (im [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/relative-entropie) als $H(q \Vert p)$ geschrieben).
+ist die Kullback-Leibler-Divergenz (im [DS-Skript](https://voelkel.pages.cs.uni-duesseldorf.de/ds-skript/relative-entropie/) als $H(q \Vert p)$ geschrieben).
 
 1. Sei $q(0) = 0$ und $q(1) = 1$ (das wahre Label ist 1), dazu $p(0) = 0{,}2$ und
    $p(1) = 0{,}8$. Berechnen Sie $BCE(q,p)$ und $H(q)$.
