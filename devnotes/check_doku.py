@@ -60,14 +60,11 @@ PFAD_AUSNAHMEN = {
     "renderer/client/**/*.js",
     "server/server/index.js",
     "_build/html/build",
-    # Adressen der ausgelieferten Seite, keine Dateipfade -- sie beginnen mit einem
-    # Schrägstrich und sähen sonst wie absolute Pfade aus.
-    "/build/",
-    "/build/social-card.png",
-    "/_public/",
-    "/_public/social-card.png",
-    "/faltung-cnn/",
-    "/glossar/",
+    # Adressen der ausgelieferten Seite, die zu keinem Kapitel gehören (die Kapitel
+    # erkennt SEITENWEGE von selbst). `/latente-raeume/` ist absichtlich tot: umbenannt
+    # am 2026-11-04.
+    "/latente-raeume/",
+    "/latente-raeume-geometrisch/",
     "public/",
     "public/eidl-skript.pdf",
     "public/build/social-card.png",
@@ -82,6 +79,20 @@ PFAD_AUSNAHMEN = {
 }
 
 
+# Die erste Stufe einer Adresse der ausgelieferten Seite: die Kapitel-Slugs (Dateiname
+# ohne die führende Nummer) und die Ordner, die der Bau anlegt. Ein Pfad in Backticks, der
+# mit `/` beginnt und hier anfängt, ist eine **Adresse** und keine Datei -- sonst würde
+# `/transformer/` gegen das Wurzelverzeichnis geprüft, was nie stimmen kann.
+def seitenwege() -> set[str]:
+    wege = {"build", "_public", "_assets", "blaetter", "folien", "vendor", "fonts",
+            "glossar", "uebungsblaetter", "readme"}
+    for teil in ("part-grundlagen", "part-lernen", "part-representation-learning",
+                 "part-architekturen-anwendungen"):
+        for datei in (WURZEL / teil).glob("*.md"):
+            wege.add(re.sub(r"^\d+[-_]?", "", datei.stem))
+    return wege
+
+
 def fehler_sammeln() -> list[str]:
     fehler: list[str] = []
 
@@ -89,9 +100,12 @@ def fehler_sammeln() -> list[str]:
     for name in DOKU:
         inhalt = (WURZEL / name).read_text(encoding="utf-8")
         basis = (WURZEL / name).parent
+        wege = seitenwege()
         for k in sorted(set(re.findall(r"`([~./A-Za-z0-9_\-]+/[A-Za-z0-9_\-./]*)`", inhalt))):
             if k in PFAD_AUSNAHMEN:
                 continue
+            if k.startswith("/") and k.strip("/").split("/")[0] in wege:
+                continue  # Adresse der ausgelieferten Seite, kein Dateipfad
             if k.startswith("~"):
                 p = Path(os.path.expanduser(k))
             elif k.startswith("/"):

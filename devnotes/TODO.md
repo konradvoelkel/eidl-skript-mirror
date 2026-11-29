@@ -375,49 +375,44 @@ Textfassung von Seite und Objektbaum: `~/Sciebo/hhu/eidl-26/ilias/` (analog zu
 
 ## Infrastruktur
 
-- [ ] **Offene Punkte aus dem dritten SEO-Audit** (`seo-audit-2026-11-18.md`, Arbeitsliste
-  in §18). Kein Critical, kein High; was vom zweiten Audit schwer war, ist erledigt (die
-  Kästen kommen in der Extraktion an, die Herkunftszeile steht in allen 29 Kapiteln,
-  Googles Renderer sieht das JSON-LD). Offen, nach Wirkung je Aufwand:
-  1. **Die Weiterleitung ohne Schrägstrich ist eine `302`, keine `301`** (gemessen am
-     2026-11-18 beim Stellen der Indexierungsanträge). Das passt zu der einen Dublette,
-     die sich nicht aus einem alten Crawl erklärt: `perzeptron-trainieren` gibt den
-     Canonical **mit** Schrägstrich an, Google wählt die Variante **ohne**. Eine
-     temporäre Weiterleitung behauptet, die Quelle bleibe die eigentliche Adresse, und
-     das ist das Gegenteil dessen, was der Canonical sagt.
-     **Nachgelesen am 2026-11-22, und die Aussicht auf eine `301` ist schlecht.** Die
-     `302` ist dokumentiertes Verhalten und kein Defekt dieser Seite: GitLabs eigene
-     Dokumentation zeigt unter „Resolving ambiguous URLs" für `/data` genau
-     „302 Found: redirecting to /data/", nennt nirgends eine `301` und nennt keinen
-     Schalter dafür. Eine `_redirects`-Datei kennt `301` sehr wohl (und nimmt sie sogar
-     als Vorgabe, wenn kein Code dasteht; 64 kB und 1.000 Regeln sind die Grenzen) —
-     aber dort steht auch: „Files take priority over redirects. If a file exists on
-     disk, GitLab Pages serves the file instead of your redirect", und Netlifys
-     Erzwingen (`301!`) unterstützt GitLab ausdrücklich nicht. Genau darum geht das
-     offene Issue gitlab-org/gitlab#565802, das ein solches Erzwingen fordert, und
-     gitlab-pages#418 meldet die `302` seit Jahren als SEO-Problem.
-     **Am 2026-11-27 ausprobiert und beantwortet: nein.** Ein `_redirects` mit 32 Regeln
-     lag im Artefakt, GitLab hat es gelesen und für gültig befunden (`/_redirects` liefert
-     „32 rules / rule 1: valid …“) — die kurzen Adressen antworteten trotzdem weiter mit
-     `302`. Die eingebaute Weiterleitung geht vor, und damit ist an dieser Seite nichts
-     mehr zu machen; das Skript ist wieder draußen
-     (`seo-pruefung-2026-11-26.md` §2). Offen bleibt allein, ob sich die Dublette nach dem
-     Antrag vom 18.11. von selbst auflöst — das ist eine Frage an den Index, nicht an uns.
-  2. **Zehn PSI-Läufe je Seite an der ausgelieferten Seite**, seit Theme 2.1.1 live ist
-     (2026-11-27). Ob die um 38 % kleinere Lieferung auch gewonnene Zeit ist, ist nicht
-     belegt: Sechs Läufe lokal gaben Mediane zugunsten von 2.1.1 bei vollständig
-     überlappenden Spannen, und bei einer zusammengefaßten Streuung von 7,9 Punkten ist
-     ein einzelner Punktwert für diese Seite keine Messung. Startseite und `/glossar/`
-     streuen am stärksten. Vorher sinnvoll: ein paar Tage warten, damit nicht der
-     Deploy-Tag selbst gemessen wird.
-     Dazu offen, falls es jemanden stört: Die Vorschaukarte liegt jetzt unter
-     `/_public/social-card.png`; `/build/social-card.png` ist 404, bis Google und die
-     Vorschau-Zwischenspeicher der sozialen Netze neu laden.
-  3. DOI über Zenodo, dann ORCID, dann OERSI/ORCA.nrw und Wikidata (`P800` am Item
-      Q102659059). Neues Argument dafür: die Zufallskennung `131e30` im Hostnamen ist
-      nicht stabil.
-  4. Lehrstuhlseite — die im zweiten Audit genannte Adresse liefert 404, die richtige ist
-      unbekannt und muss zuerst gefunden werden.
+- [ ] **Offene Punkte aus dem vierten SEO-Audit** (`seo-audit-2026-11-29.md`,
+  Arbeitsliste in §9). Kein Critical, kein High; der Index steht bei 28 von 33, und der
+  Themenwechsel auf 2.1.1 hat nichts Messbares beschädigt. Offen, nach Wirkung je Aufwand:
+  1. **Die Kastenkopfzeilen fallen aus der Textextraktion** (3 von 101; die Körper kommen
+     mit 83,9 % an, der Text daneben mit 85,3 %). Ursache ist das Markup: die Kopfzeile
+     ist ein `<div>` mit `<span>`-Kindern, kein Blockelement. Die Gegenprobe liegt vor —
+     Titel-`div` als `<p>`, Klassen und `id` behalten (die `id` trägt die
+     `aria-labelledby`-Beziehung), dann erscheinen die Titel, +2.613 Zeichen über alle 33
+     Seiten. Die Stelle ist die Patch-Schicht in `_site/vendor/install_template.py`, die
+     schon `aside` zu `div` macht. Kein `<h3>`: das belastete die Hierarchie um 111
+     Überschriften.
+  2. **Vier Bild-Tags fehlen im Hydrations-Wächter**: `og:image:width`, `og:image:height`,
+     `og:image:alt` und `twitter:image:alt` stehen ausgeliefert im Markup und nach der
+     Hydration nicht mehr im DOM. `GESCHUETZT` in `tools/hydration.py` ist gegen Theme
+     1.4.1 gebaut. Dazu die Regel, die der Befund eigentlich ist: **Wer Theme oder mystmd
+     anhebt, erhebt diese Liste neu — am gerenderten DOM.**
+  3. **Alle 15 Links auf das Schwesterbuch `ds-skript` stehen ohne Schrägstrich** und
+     laufen in eine 302. Reine Schreibarbeit in den Quellen; `tools/trailing_slash.py`
+     fasst nur die eigene Seite an.
+  4. **329 Pilcrow-Zeichen in der Extraktion**, eins je Überschrift, weil der Anker einen
+     echten Textknoten „¶" trägt. Behebung: CSS `::after`.
+  5. **`redirects` für die Umbenennung vom 2026-11-04.** `/latente-raeume/` ist 404,
+     `/latente-raeume-geometrisch/` ist 200. Theme 2.1.1 bringt die Template-Option mit
+     (`"quelle:ziel"`); es ist ein `meta refresh` und keine 301, für eine umbenannte
+     Kapitelseite genügt das.
+  6. **Drei inhaltliche Eingriffe, Konrads Entscheidung** (§7 des Berichts): eine
+     Übersichtstabelle in `/aktivierungsfunktionen/` (84 Impressionen, Position 15,2, null
+     Klicks — und tanh und Softmax kommen im Text nicht vor); der Erratum-Kasten in
+     `/backpropagation/` ans Kapitelende (125 der ersten 200 Wörter sind Richtigstellung
+     zu Minute 1:26 der Aufzeichnung); in `/transformer/` das Kernthema vor die
+     BLEU-Geschichte. Dazu, falls gewollt: eine Zusammenfassung je Kapitel (bisher null von
+     33) und `id` an den 69 Glossarbegriffen (bisher keine Sprungmarke möglich).
+  7. DOI über Zenodo, dann ORCID, dann OERSI/ORCA.nrw und Wikidata (`P800` am Item
+     Q102659059). Neues Argument dafür: die Zufallskennung `131e30` im Hostnamen ist nicht
+     stabil.
+  8. Nicht behebbar, nur zu wissen: Eigene Cache-Header gibt GitLab Pages nicht her (keine
+     `_headers`-Datei), und die Dublette `perzeptron-trainieren` / `vortrainierte-modelle`
+     hängt an der 302 ohne Schrägstrich, die dokumentiertes GitLab-Verhalten ist.
 - [ ] **Offene Befunde aus dem SEO-Audit vom 2026-11-03** (Bericht nicht im Repo; Auslieferung,
   Descriptions, Startseite, Suchknopf, doppelte Überschriften, `llms.txt`, Impressum, Autor-`sameAs` und
   Bing Webmaster Tools sind am selben Tag erledigt, siehe `erledigt.md`). Offen:
