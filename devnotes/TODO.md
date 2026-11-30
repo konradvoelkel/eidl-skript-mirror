@@ -22,7 +22,7 @@ uv run devnotes/check_pdf_build.py --min-pages 100
 uv run devnotes/check_doku.py           # stimmt die Doku noch mit dem Repo überein?
 ```
 
-Erwartung: **29 Kapitel plus Glossar, 156 Seiten A4 lokal** (veröffentlicht am 2026-11-14
+Erwartung: **29 Kapitel plus Glossar, 157 Seiten A4 lokal** (veröffentlicht am 2026-11-14
 **147**, auf demselben Baum `7ccf9c9` gemessen; die Ein-Seiten-Abweichung ist seit dem 2026-10-15
 erklärt, ihr Vorzeichen aber nicht verlässlich, siehe `../CLAUDE.md`), 0 LaTeX-Fehler, 0 fehlende Glyphen,
 5 überlange Zeilen, 23 Übungsabschnitte. Weicht etwas davon ab, ist das der erste Befund, nicht
@@ -376,36 +376,25 @@ Textfassung von Seite und Objektbaum: `~/Sciebo/hhu/eidl-26/ilias/` (analog zu
 ## Infrastruktur
 
 - [ ] **Offene Punkte aus dem vierten SEO-Audit** (`seo-audit-2026-11-29.md`,
-  Arbeitsliste in §9). Kein Critical, kein High; der Index steht bei 28 von 33, und der
-  Themenwechsel auf 2.1.1 hat nichts Messbares beschädigt. Offen, nach Wirkung je Aufwand:
-  1. **Die Kastenkopfzeilen fallen aus der Textextraktion** (3 von 101; die Körper kommen
-     mit 83,9 % an, der Text daneben mit 85,3 %). Ursache ist das Markup: die Kopfzeile
-     ist ein `<div>` mit `<span>`-Kindern, kein Blockelement. Die Gegenprobe liegt vor —
-     Titel-`div` als `<p>`, Klassen und `id` behalten (die `id` trägt die
-     `aria-labelledby`-Beziehung), dann erscheinen die Titel, +2.613 Zeichen über alle 33
-     Seiten. Die Stelle ist die Patch-Schicht in `_site/vendor/install_template.py`, die
-     schon `aside` zu `div` macht. Kein `<h3>`: das belastete die Hierarchie um 111
-     Überschriften.
-  2. **329 Pilcrow-Zeichen in der Extraktion**, eins je Überschrift, weil der Anker einen
-     echten Textknoten „¶" trägt. Behebung: CSS `::after`, derselbe Eingriffsort wie 1.
-  3. **Die alte Adresse `/latente-raeume/` bleibt 404** — und die Template-Option
+  Arbeitsliste in §9; was daraus erledigt ist, steht in `erledigt.md`). Kein Critical,
+  kein High; der Index steht bei 28 von 33, und der Themenwechsel auf 2.1.1 hat nichts
+  Messbares beschädigt. Offen, nach Wirkung je Aufwand:
+  1. **Die alte Adresse `/latente-raeume/` bleibt 404** — und die Template-Option
      `redirects` von Theme 2.x hilft nicht: Am 2026-11-29 mit beiden Schreibweisen
      ausprobiert (`quelle:ziel` und `/quelle:/ziel`), der Bau legt keine Seite an. Das
      Theme liest die Option erst im laufenden Server (`myst start`), nicht beim statischen
      Bau; der Eintrag ist wieder draußen. Wer die Adresse doch auffangen will, braucht
      einen eigenen Schritt im `pages`-Job, der eine Seite mit `meta refresh` und Canonical
      schreibt. Lohnt sich nur, falls die Adresse noch jemand aufruft.
-  4. **Drei inhaltliche Eingriffe, Konrads Entscheidung** (§7 des Berichts): eine
-     Übersichtstabelle in `/aktivierungsfunktionen/` (84 Impressionen, Position 15,2, null
-     Klicks — und tanh und Softmax kommen im Text nicht vor); der Erratum-Kasten in
-     `/backpropagation/` ans Kapitelende (125 der ersten 200 Wörter sind Richtigstellung
-     zu Minute 1:26 der Aufzeichnung); in `/transformer/` das Kernthema vor die
-     BLEU-Geschichte. Dazu, falls gewollt: eine Zusammenfassung je Kapitel (bisher null von
-     33) und `id` an den 69 Glossarbegriffen (bisher keine Sprungmarke möglich).
-  5. DOI über Zenodo, dann ORCID, dann OERSI/ORCA.nrw und Wikidata (`P800` am Item
+  2. **Was von den inhaltlichen Befunden offen blieb** (§7 des Berichts, beides Konrads
+     Entscheidung): eine Zusammenfassung je Kapitel (bisher null von 33) und `id` an den
+     69 Glossarbegriffen (bisher keine Sprungmarke möglich, `DefinedTerm.url` zeigt immer
+     aufs ganze Kapitel). Die drei Eingriffe an Aktivierungsfunktionen, Backpropagation
+     und Transformer sind am 2026-11-30 gemacht.
+  3. DOI über Zenodo, dann ORCID, dann OERSI/ORCA.nrw und Wikidata (`P800` am Item
      Q102659059). Neues Argument dafür: die Zufallskennung `131e30` im Hostnamen ist nicht
      stabil.
-  6. Nicht behebbar, nur zu wissen: Eigene Cache-Header gibt GitLab Pages nicht her (keine
+  4. Nicht behebbar, nur zu wissen: Eigene Cache-Header gibt GitLab Pages nicht her (keine
      `_headers`-Datei), und die Dublette `perzeptron-trainieren` / `vortrainierte-modelle`
      hängt an der 302 ohne Schrägstrich, die dokumentiertes GitLab-Verhalten ist.
 - [ ] **Offene Befunde aus dem SEO-Audit vom 2026-11-03** (Bericht nicht im Repo; Auslieferung,

@@ -75,6 +75,36 @@ Datierte Protokolle größerer Umbauten liegen daneben als `build-log-<datum>.md
 
 ### Inhalt (Skript)
 
+- [x] **Drei Eingriffe aus §7 des vierten Audits**, 2026-11-30 (Entscheidung Konrad: „die
+  Kastentitel als `<p>`, das Pilcrow per CSS, die drei inhaltlichen Eingriffe"). Alle drei
+  hängen an GSC-Zahlen, und alle drei sind auch ohne die Zahlen richtig:
+
+  **Kapitel 11, Übersichtstabelle.** `/aktivierungsfunktionen/` ist die Seite mit den
+  meisten Impressionen und null Klicks (84, Position 15,2) — und im Haupttext kamen `tanh`
+  und Softmax gar nicht vor, „Nichtlinearität" kein einziges Mal. Das Kapitel ist eine
+  ReLU-Vertiefung, und das ist didaktisch richtig sortiert; was fehlte, war die Übersicht
+  davor. Neuer Abschnitt „Die gebräuchlichen Funktionen im Überblick“: sechs Zeilen mit
+  Formel, Wertebereich und dem Ort im Netz, mit Querverweis auf die Logistische Regression,
+  wo Sigmoid, `tanh` und Softmax zu Hause sind. Der Vorwärtsverweis im Absatz davor zeigt
+  jetzt auf den übernächsten Abschnitt, nicht mehr auf den nächsten.
+
+  **Kapitel 9, Richtigstellung ans Ende.** 125 der ersten 200 sichtbaren Wörter von
+  `/backpropagation/` waren eine Korrektur zu Minute 1:26 der Aufzeichnung — wer „was ist
+  Backpropagation" gefragt hatte, las sie nach 46 guten Wörtern. Der Kasten ist jetzt der
+  letzte Abschnitt des Kapitels und damit auch in der Gliederung auffindbar; unter der
+  Aufzeichnung steht ein Einzeiler, der dorthin verweist. Gemessen: Vorspann vor dem ersten
+  Abschnitt **156 → 82 Wörter**, Apparat in den ersten 200 Wörtern **75,5 % → 21,5 %**.
+
+  **Kapitel 20, Kernthema nach vorn.** `/transformer/` begann mit 364 Wörtern
+  BLEU-Messgeschichte, bevor der erste Architekturabsatz kam. „Transformer technisch“ steht
+  jetzt direkt hinter der Einleitung, die beiden Historie-Abschnitte dahinter, mit einem
+  Satz, der von der Architektur zu der Zahl überleitet, an der sie gemessen wurde. Gemessen:
+  „Encoder" fällt erstmals bei Wort **419 → 78**, die BLEU-Geschichte beginnt bei Wort
+  **66 → 290**.
+
+  Nicht gemacht und weiter offen (beides in `TODO.md`): eine Zusammenfassung je Kapitel und
+  `id` an den 69 Glossarbegriffen.
+
 - [x] **Anwendungsdemo im Kapitel „Autograd und Berechnungsgraph“** (10), 2026-11-13 (Entscheidung
   Konrad: „Ja, Kapitel 10“). Neuer Abschnitt „Autograd bei der Arbeit: Dreiecke gegen Quadrate“
   vor der Übung: die Verteilung, ein Generator als Datenquelle, `IterableDataset` und
@@ -321,6 +351,45 @@ Datierte Protokolle größerer Umbauten liegen daneben als `build-log-<datum>.md
   samt Einladungslink, das Forum-Objekt ist gelöscht (der Block „Foren“ verschwand mit ihm).
 
 ### Infrastruktur
+- [x] **Kastenkopfzeilen sind Absätze, das Pilcrow ist CSS**, 2026-11-30, §3 und §6.1 des
+  vierten Audits. Zwei Eingriffe in derselben Patch-Schicht
+  (`_site/vendor/install_template.py`), beide am gerenderten DOM gemessen, einmal gegen
+  einen lokal gebauten Vorher-Stand:
+
+  Die Kopfzeile eines Kastens war ein `<div>` mit `<span>`-Kindern, also kein
+  Blockelement, und fiel deshalb aus jeder Textextraktion: von 111 Kopfzeilen kamen 11 an,
+  während die Körper mit 83,9 % durchkamen. Jetzt ist sie ein `<p>` — Klassen und `id`
+  bleiben, weil die `id` die `aria-labelledby`-Beziehung trägt —, und es kommen **110 von
+  111** an. Kein `<h3>`: das hätte die Überschriftenhierarchie um 111 Einträge belastet.
+  Zwei Regeln, weil prf-Kästen und Admonitions verschiedene Stellen im Bündel sind (48 und
+  63). Die Ränder, die ein `<p>` im Prosa-Kontext erbt (20 px oben und unten, wo das `div`
+  0 hatte), nimmt `_site/custom-style.css` wieder weg; Schriftgröße und Zeilenhöhe
+  stimmten schon vorher, gegen die ausgelieferte Seite verglichen.
+
+  Umgekehrt trug der Überschriftenanker ein echtes „¶“ als Textknoten — 329 Stück, eins je
+  Überschrift. Die Vorgabe für `children` ist jetzt leer, der Anker trägt die Klasse
+  `eidl-anker`, und das Zeichen kommt als `::after` zurück. `:empty` steht dabei nicht zur
+  Zierde in der Regel: Dieselbe Komponente baut auch die 169 Gleichungsnummern, die ihren
+  Inhalt mitbringen; ohne die Einschränkung hinge hinter jeder ein zweites Zeichen.
+
+  Zusammen: Extraktionslänge **+2.284 Zeichen** über die 33 Seiten, Pilcrow **329 → 0**,
+  Kopfzeilen in der Extraktion **11 → 110**. Das PDF wächst durch die Tabelle im Kapitel 11
+  (siehe „Inhalt“) von 156 auf 157 Seiten, bei unverändert 0 LaTeX-Fehlern und 5 überlangen
+  Zeilen.
+
+  Eine Falle dabei, die jetzt laut ist statt leise: `install_template.py` entpackt das
+  Template nur, wenn es noch nicht liegt, und überspringt eine Regel, deren Marker schon im
+  Bündel steht. Ein Baum aus einer älteren Patch-Fassung hätte die neuen Regeln also still
+  ausgelassen. Jede der vier Regeln hat deshalb ihren **eigenen** Marker, und die
+  Fehlermeldung nennt jetzt neben „Template bewegt?" auch den alten Baum als Ursache.
+
+  **Was dabei nicht gewacht wird:** die CSS-Seite. Verschwände `.eidl-anker:empty::after`
+  aus dem Stylesheet, bliebe der Anker leer und das Zeichen wäre weg -- ohne daß ein
+  `--check` anschlägt. Der Verlust wäre kosmetisch, nicht inhaltlich (der Anker behält sein
+  `aria-label` und seine Funktion), deshalb hat das hier keinen eigenen Prüfschritt
+  bekommen. Umgekehrt ist die Markup-Seite laut: Jede der vier Regeln bricht den Bau, wenn
+  ihre Stelle im Bündel nicht mehr steht.
+
 - [x] **Der Fehlerkasten bleibt auch nach der Hydration weg**, 2026-11-17, Punkt 6 des
   zweiten Audits. `no_css_dialog.py` nimmt den Kasten „Site not loading correctly?" aus dem
   Artefakt, React baute ihn aus der Nutzlast wieder auf: unsichtbar für Menschen
