@@ -38,6 +38,16 @@ auch ein interner Zustandsname), und jedes Muster muss im Server-Bündel genauso
 wie in den Browser-Bündeln, mindestens einmal. Eigennamen („Open Access“) und Wörter, die
 im Deutschen gleich lauten („Navigation“, „Downloads“), bleiben.
 
+Und es räumt zwei Stellen auf, an denen das Theme **Text in Markup versteckt oder Markup
+in Text schreibt** (Audit vom 2026-11-29, §3 und §6.1): Die Kopfzeile eines Kastens ist im
+Theme ein `<div>` mit `<span>`-Kindern, also kein Blockelement -- von 101 Kopfzeilen kamen
+3 in der Textextraktion an, während die Körper mit 83,9 % durchkamen. Daraus wird ein
+`<p>`, Klassen und `id` behalten (die `id` trägt die `aria-labelledby`-Beziehung).
+Umgekehrt trägt der Überschriftenanker ein echtes „¶“ als Textknoten, 329 Stück über die
+33 Seiten; das Zeichen wird geleert und kommt aus `_site/custom-style.css` als `::after`
+zurück, am stabilen Haken `eidl-anker`. Kein `<h3>` für die Kopfzeilen: Das hätte die
+Überschriftenhierarchie um 111 Einträge belastet.
+
 Aufruf (vor `myst build`):
 
     python _site/vendor/install_template.py
@@ -229,8 +239,29 @@ STRUKTUR = [
      r'({title:\1,kind:\2,colorScheme:\3="proof",dropdown:\4,'
      r'children:\5,identifier:\6,enumerator:\7,className:\8}){'
      r'\9{id:\6,role:"group","aria-labelledby":("prf-"+\2+"-"+\7+"-titel"),dropdown:\4,className:\10'
-     r'\11("div",{id:("prf-"+\2+"-"+\7+"-titel"),/*eidl:kasten-titel-id*/className:\12',
-     "/*eidl:kasten-titel-id*/"),
+     r'\11("p"/*eidl:kasten-titel-p*/,{id:("prf-"+\2+"-"+\7+"-titel"),'
+     r'/*eidl:kasten-titel-id*/className:\12',
+     "/*eidl:kasten-titel-p*/"),
+    # C: die Kopfzeile der Admonition wird ein Absatz, aus demselben Grund wie B
+    (r'\(0,([\w$]+)\.jsx\)\("div",\{className:\(0,([\w$]+)\.default\)\(("?)'
+     r'(myst-admonition-header-text)',
+     r'(0,\1.jsx)("p"/*eidl:admonition-titel-p*/,{className:(0,\2.default)(\3\4',
+     "/*eidl:admonition-titel-p*/"),
+]
+
+# Der Überschriftenanker trägt ein echtes „¶“ als Textknoten, und das landet in jeder
+# Textextraktion: 329 Stück, eins je Überschrift (Audit vom 2026-11-29, §6.1). Das Zeichen
+# gehört in CSS, nicht in den Text. Zwei Eingriffe: Die Vorgabe für `children` wird leer,
+# und der Anker bekommt die Klasse `eidl-anker`, an der `_site/custom-style.css` das Zeichen
+# als `::after` wieder anhängt. Die Klasse, weil der Anker sonst keinen stabilen Haken hat
+# -- nur Tailwind-Hilfsklassen und ein `aria-label`, das die Eindeutschung selbst setzt.
+ANKER = [
+    (r'children:([\w$]+)="¶"',
+     r'children:\1=""/*eidl:pilcrow-css*/',
+     "/*eidl:pilcrow-css*/"),
+    (r'\(0,([\w$]+)\.default\)\(("?)(no-underline text-inherit hover:text-inherit)',
+     r'/*eidl:anker-klasse*/(0,\1.default)(\2eidl-anker \3',
+     "/*eidl:anker-klasse*/"),
 ]
 
 
@@ -270,7 +301,9 @@ def bedienung_eindeutschen(liste: list | None = None, was: str = "Bedienung") ->
         if n_server == n_browser == 0:
             if pruef in texte[server] and any(pruef in texte[p] for p in browser):
                 continue  # schon übersetzt
-            print(f"FEHLER: {was}: {muster!r} nicht gefunden — Template bewegt?", file=sys.stderr)
+            print(f"FEHLER: {was}: {muster!r} nicht gefunden — Template bewegt, oder "
+                  f"{ZIEL.relative_to(WURZEL)} stammt aus einer älteren Patch-Fassung "
+                  f"(dann einmal löschen)?", file=sys.stderr)
             fehler += 1
         elif n_server != n_browser:
             print(f"FEHLER: {muster!r} {n_server}x im Server-, {n_browser}x in den Browser-Bündeln",
@@ -325,7 +358,8 @@ def main() -> int:
     if (ZIEL / MARKER).is_file():
         print(f"Template liegt schon in {ZIEL.relative_to(WURZEL)}.")
         return (kastennamen_eindeutschen() or bedienung_eindeutschen()
-                or bedienung_eindeutschen(STRUKTUR, "Kastenelement"))
+                or bedienung_eindeutschen(STRUKTUR, "Kastenelement")
+                or bedienung_eindeutschen(ANKER, "Überschriftenanker"))
 
     ZIEL.parent.mkdir(parents=True, exist_ok=True)
     if ZIEL.exists():
@@ -362,7 +396,8 @@ def main() -> int:
 
     print(f"Template entpackt nach {ZIEL.relative_to(WURZEL)}")
     return (kastennamen_eindeutschen() or bedienung_eindeutschen()
-            or bedienung_eindeutschen(STRUKTUR, "Kastenelement"))
+            or bedienung_eindeutschen(STRUKTUR, "Kastenelement")
+            or bedienung_eindeutschen(ANKER, "Überschriftenanker"))
 
 
 if __name__ == "__main__":

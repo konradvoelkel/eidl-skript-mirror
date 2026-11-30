@@ -592,3 +592,44 @@ main a.button:hover, main a.button:focus-visible {
     min-height: 44px;
   }
 }
+
+/* --- Das Pilcrow gehört in CSS, nicht in den Text (2026-11-29) ---------------------
+ * Jede Überschrift trägt einen Sprunganker, und der Anker trug bis hierher ein echtes
+ * „¶“ als Textknoten. Das steht damit im Text der Seite, und zwar überall, wo Text aus
+ * HTML gezogen wird: 329 Stück über die 33 Seiten, genau eins je Überschrift, gemessen
+ * mit trafilatura im Audit vom 2026-11-29 (§6.1). Für Menschen ist das Zeichen eine
+ * Schaltfläche, für jeden Extraktor ein Wort mitten in der Überschrift.
+ *
+ * `_site/vendor/install_template.py` leert deshalb die Vorgabe für `children` und gibt
+ * dem Anker die Klasse `eidl-anker`; das Zeichen kommt von hier zurück. Generierter
+ * Inhalt steht im Baum, aber nicht im Text -- genau die Trennung, die hier gebraucht
+ * wird. Die Klasse ist der stabile Haken: Sonst hätte der Anker nur Tailwind-Utilities
+ * und ein `aria-label`, das die Eindeutschung selbst setzt, und eine CSS-Regel, die am
+ * eingedeutschten Text hängt, bricht lautlos beim nächsten Eingriff in die Bedienung.
+ *
+ * Screenreader lesen weiter „Link zu dieser Stelle“: Das `aria-label` am `<a>` verdrängt
+ * den Inhalt, und damit auch diesen. Deshalb hier kein `content: "¶" / ""` -- die
+ * Alternativtext-Schreibweise würde die Regel in Browsern, die sie nicht kennen, ganz
+ * verwerfen und das Zeichen verschwinden lassen.
+ *
+ * **`:empty` ist nicht Zierde.** Dieselbe Komponente baut auch die Anker, die ihren
+ * Inhalt selbst mitbringen: 169 Gleichungsnummern („(1)“) gegen 329 Überschriften, im
+ * Artefakt gezählt. Ohne die Einschränkung hinge hinter jeder Gleichungsnummer ein
+ * zweites Zeichen. Leer ist genau der Anker, dem der Patch sein „¶“ genommen hat. */
+.eidl-anker:empty::after {
+  content: "¶";
+}
+
+/* --- Kastenkopfzeilen sind Absätze, sollen aber keine sein wollen (2026-11-29) ------
+ * `_site/vendor/install_template.py` macht aus den Kopfzeilen der Kästen `<p>` statt
+ * `<div>`, damit sie in der Textextraktion ankommen (101 Kopfzeilen, davon 3 angekommen;
+ * Audit vom 2026-11-29, §3). Ein `<p>` erbt im Prosa-Kontext aber Ränder: am
+ * gerenderten DOM gemessen 20 px oben und unten, wo das `<div>` 0 hatte. Das schob die
+ * Kopfzeile aus ihrer Zeile. Hier stehen deshalb genau die Eigenschaften zurück, die das
+ * Element durch den Elementwechsel *bekommen* hat -- nicht mehr: Schriftgröße und
+ * Zeilenhöhe stimmten schon vorher (16/28 px beim prf-Kasten, 18/28 bei der Admonition,
+ * beides gegen die ausgelieferte Seite verglichen). */
+p.myst-proof-title,
+p.myst-admonition-header-text {
+  margin: 0;
+}
