@@ -21,16 +21,7 @@ den [Gradientenabstieg](08-gradientenabstieg.md) und die Kettenregel aus dem
 {url: 'https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-6-backpropagation/d7b28d562fd1d9a1b8a05e49ce604c14'}
 :::
 
-:::{admonition} Richtigstellung zum Ende der Aufzeichnung
-:class: warning
-Ab etwa 1:26 wird an der Tafel $\operatorname{ReLU}(x) + \operatorname{ReLU}(-x)$ durchgerechnet, und das Ergebnis wird mit „also auch null“ angegeben. Das ist falsch: Nachgesehen wurde nur der Fall $x < 0$. Für $x > 0$ ist $\operatorname{ReLU}(x) = x$ und $\operatorname{ReLU}(-x) = 0$, die Summe also $x$. Richtig ist
-
-$$
-\operatorname{ReLU}(x) + \operatorname{ReLU}(-x) = |x| ,
-$$
-
-und darauf kommt es später an: Mit diesem kleinen Netz spart die Konstruktion von $x^2$ im [Kapitel „Netze von Hand bauen“](12-netze-von-hand.md) die Hälfte der Neuronen. Die Rechnung steht samt drei verwandten im [Kapitel „Aktivierungsfunktionen“](11-aktivierungsfunktionen.md).
-:::
+*In der Aufzeichnung ist ab 1:26 eine Rechnung an der Tafel falsch; die [Richtigstellung](#richtigstellung-zur-aufzeichnung) steht am Kapitelende.*
 
 [Folien VL 6, S. 2–23](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl06.pdf#page=2)
 
@@ -305,6 +296,16 @@ Prince, [*UDL*](https://udlbook.github.io/udlbook/), Kap. 7 (Gradients and initi
 
 Die Begriffe dieses Kapitels in je ein bis drei Sätzen: [Glossar zur Klausurvorbereitung](../glossar.md).
 :::
+
+## Richtigstellung zur Aufzeichnung
+
+Ab etwa 1:26 wird in der Aufzeichnung an der Tafel $\operatorname{ReLU}(x) + \operatorname{ReLU}(-x)$ durchgerechnet, und das Ergebnis wird mit „also auch null“ angegeben. Das ist falsch: Nachgesehen wurde nur der Fall $x < 0$. Für $x > 0$ ist $\operatorname{ReLU}(x) = x$ und $\operatorname{ReLU}(-x) = 0$, die Summe also $x$. Richtig ist
+
+$$
+\operatorname{ReLU}(x) + \operatorname{ReLU}(-x) = |x| ,
+$$
+
+und darauf kommt es später an: Mit diesem kleinen Netz spart die Konstruktion von $x^2$ im [Kapitel „Netze von Hand bauen“](12-netze-von-hand.md) die Hälfte der Neuronen. Die Rechnung steht samt drei verwandten im [Kapitel „Aktivierungsfunktionen“](11-aktivierungsfunktionen.md).
 
 *Sitzt dieses Kapitel? [Prüfen Sie sich im Assessment-Center](https://assess.konradvoelkel.com/eidl/backpropagation/): Multiple-Choice-Fragen mit Rückmeldung, Ihre Antworten bleiben im Browser.*
 

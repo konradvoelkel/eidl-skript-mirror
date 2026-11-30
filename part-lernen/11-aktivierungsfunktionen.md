@@ -1,6 +1,6 @@
 ---
 title: "Aktivierungsfunktionen"
-description: "Aktivierungsfunktionen im Vergleich: Sigmoid, ReLU, ELU, GELU, Swish. Wozu Nichtlinearität, die Polyeder eines ReLU-Netzes, sterbende Neuronen."
+description: "Aktivierungsfunktionen im Vergleich: Sigmoid, tanh, ReLU, ELU, GELU, Swish, Softmax. Wozu Nichtlinearität, Polyeder eines ReLU-Netzes, sterbende Neuronen."
 short_title: "Aktivierungsfunktionen"
 ---
 
@@ -8,8 +8,8 @@ short_title: "Aktivierungsfunktionen"
 
 Ohne Aktivierungsfunktion wäre ein noch so tiefes Netz nur eine einzige lineare
 Abbildung. Dieses Kapitel stellt die gebräuchlichen Funktionen nebeneinander – Sigmoid,
-ReLU, ELU, GELU, Swish –, zeigt, in welche Polyeder ein ReLU-Netz den Eingaberaum
-zerlegt, und erklärt, woran Neuronen sterben.
+$\tanh$, ReLU, ELU, GELU, Swish und Softmax –, zeigt, in welche Polyeder ein ReLU-Netz
+den Eingaberaum zerlegt, und erklärt, woran Neuronen sterben.
 
 *Setzt voraus: das [Kapitel „Neuron und Perzeptron“](../part-grundlagen/02-neuron-perzeptron.md),
 die [Logistische Regression](06-logistische-regression.md) und die
@@ -25,7 +25,22 @@ die [Logistische Regression](06-logistische-regression.md) und die
 
 ## Aktivierungsfunktionen und weitere Layer
 
-Ein Neuron „forward“ ist $\tau(\langle w, x \rangle)$. Beim Perzeptron ist $\tau = \operatorname{sign}$, bei der logistischen Regression $\tau = \sigma$. Allgemein ist $\tau$ beliebig – aber ableitbar, sonst funktioniert Backpropagation nicht. *Überall* differenzierbar muss es dafür nicht sein: ReLU hat bei $0$ einen Knick und ist trotzdem die meistbenutzte Aktivierungsfunktion überhaupt. Wie das zusammengeht, klärt der nächste Abschnitt.
+Ein Neuron „forward“ ist $\tau(\langle w, x \rangle)$. Beim Perzeptron ist $\tau = \operatorname{sign}$, bei der logistischen Regression $\tau = \sigma$. Allgemein ist $\tau$ beliebig – aber ableitbar, sonst funktioniert Backpropagation nicht. *Überall* differenzierbar muss es dafür nicht sein: ReLU hat bei $0$ einen Knick und ist trotzdem die meistbenutzte Aktivierungsfunktion überhaupt. Wie das zusammengeht, klärt der übernächste Abschnitt.
+
+### Die gebräuchlichen Funktionen im Überblick
+
+Die Aktivierungsfunktion ist die **Nichtlinearität** des Netzes. Ohne sie fällt eine Kette von Linear Layers zu einer einzigen linearen Abbildung zusammen, und die Tiefe bringt nichts ein. Welche man nimmt, entscheidet sich danach, *wo* im Netz sie steht: in einer versteckten Schicht oder ganz am Ende, wo die Ausgabe eine Bedeutung tragen soll.
+
+| Funktion | Formel | Wertebereich | Wo sie steht |
+|---|---|---|---|
+| Sigmoid $\sigma$ | $\dfrac{1}{1 + e^{-y}}$ | $(0, 1)$ | Am Ende einer Klassifikation mit zwei Klassen, als Wahrscheinlichkeit lesbar ([Logistische Regression](06-logistische-regression.md#logistische-sigmoidfunktion)). In versteckten Schichten verschwindet der Gradient. |
+| $\tanh$ | $2\sigma(2y) - 1$ | $(-1, 1)$ | Ein umskaliertes Sigmoid ([ebenda](06-logistische-regression.md#andere-sigmoidfunktionen-tangens-hyperbolicus)), nur um null zentriert; so in den klassischen [RNN](../part-architekturen-anwendungen/19-rnn.md). Dasselbe Gradientenproblem. |
+| ReLU | $\max(0, y)$ | $[0, \infty)$ | Die Vorgabe in versteckten Schichten, und der Gegenstand dieses Kapitels. Neuronen können sterben. |
+| Leaky ReLU, ELU | $0{,}01\,y$ bzw. $\alpha(e^y - 1)$ für $y < 0$ | $\mathbb{R}$ bzw. $(-\alpha, \infty)$ | ReLU mit einem Ausweg für die toten Neuronen. |
+| GELU, Swish/SiLU | $y\,\Phi(y)$ bzw. $y\,\sigma(y)$ | ab $\approx -0{,}17$ bzw. $-0{,}28$ | Geglättete ReLU, ohne Knick und ohne ebenes Stück; in Transformern die übliche Wahl. |
+| Softmax | $\dfrac{e^{z_c}}{\sum_{c'} e^{z_{c'}}}$ | Simplex $\Delta^K$ | Keine punktweise Funktion, sondern eine auf dem ganzen Vektor: ganz am Ende, bei mehr als zwei Klassen ([Logistische Regression](06-logistische-regression.md#weg-von-der-2-klassen-gesellschaft-softmax)). |
+
+Die ersten beiden und die letzte gehören zur Klassifikation und sind dort zu Hause, wo sie gebraucht werden. Dieses Kapitel handelt von den Funktionen der versteckten Schichten, und das heißt: von ReLU und ihrer Verwandtschaft.
 
 ### Neues Ziel: Funktionen lernen
 
