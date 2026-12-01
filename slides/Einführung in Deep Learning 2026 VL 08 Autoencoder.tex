@@ -156,6 +156,28 @@
     Rest des Semesters. Bei Bildern heißt der Datenraum Pixelraum.}
 \end{frame}
 
+\begin{frame}
+  \frametitle{Jetzt in den Code}
+
+  \begin{center}
+    \Large
+    Wir wechseln ins Notebook und lesen den Code gemeinsam.
+  \end{center}
+
+  \bigskip
+  \begin{itemize}
+    \item Wo steckt der Flaschenhals?
+    \item Was ist hier das Label?
+    \item Woher kommt der latente Vektor, wenn wir \emph{neue} Bilder wollen?
+  \end{itemize}
+
+  \note{Hier springen wir aus den Folien in den Code (MNIST-Notebook, Iris-Variante von
+    Blatt 7 als Vergleich). Die drei Fragen sind der Leseauftrag: Flaschenhals, Label,
+    Decoder allein benutzen. Die dritte ist die Anwesenheitsaufgabe von Blatt 7 und
+    der Aufhänger für den VAE. Danach geht es mit den Code-Folien zur Absicherung weiter,
+    oder man bleibt im Notebook, wenn die Diskussion trägt.}
+\end{frame}
+
 \begin{frame}[fragile]
   \frametitle{Code: die Architektur}
 
@@ -334,6 +356,53 @@ for epoch in range(15):
     entfernen. Der latente Raum muss dann das Wesentliche behalten.
     Das ist dieselbe Idee wie beim Lückentext in BERT (VL 3) und bei word2vec (nächste
     Woche): kaputt machen, wiederherstellen lassen.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Das Problem mit dem latenten Raum}
+
+  \begin{center}
+    \includegraphics[width=0.62\textwidth]{vl08-latent-300points.png}
+  \end{center}
+
+  \note{Ausblick auf den VAE. 300 Datenpunkte im latenten Raum eines klassischen
+    Autoencoders: Löcher und Ausreißer.
+    Frage in den Raum: Was passiert, wenn ich an einer Stelle dekodiere, an der kein
+    Datenpunkt liegt? Antwort: Matsch -- dieselbe Frage wie bei der Anwesenheitsaufgabe von Blatt 7.
+    Wir hätten gern einen Raum, in dem man \emph{überall} dekodieren kann.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Die Idee: Rauschen dazu}
+
+  \begin{center}
+    \Large
+    Auch $\operatorname{MSE}\bigl(x, \operatorname{dec}(\operatorname{enc}(x) + \varepsilon)\bigr)$
+    soll klein sein.
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \normalsize Der Decoder muss eine ganze \emph{Umgebung} auf $x$ abbilden.
+  \end{center}
+
+  \note{Aus jedem Punkt wird eine Wolke. Der latente Raum wird glatt.
+    Die Frage, die kommen muss: \emph{Wie geht Backpropagation durch ein Sampling?}
+    Bewusst offen lassen -- das ist der Reparametrisierungstrick, und der ist der
+    Anfang von nächster Woche.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Drei Punkte, drei Wolken}
+
+  \begin{center}
+    \includegraphics[width=0.78\textwidth]{vl08-latent-3points.png}
+  \end{center}
+
+  \note{Links klassisch: drei Punkte. Mitte: mit gleichem Rauschen $+\varepsilon$ --
+    drei gleich große Wolken. Rechts: mit datenabhängigem $\sigma_x$ -- die Wolkengröße
+    wird pro Datenpunkt gelernt. Das dritte Bild ist der VAE. Mehr heute nicht:
+    Trick, Loss und KL-Term kommen in VL 9.}
 \end{frame}
 
 \begin{frame}

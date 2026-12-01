@@ -31,8 +31,67 @@
       64--86 & Folien 13--16 & \textbf{Backpropagation als Induktion (Wiederholung)}\\
       86--90 & Folie 17      & Probeklausur, Fragestunde\\
     \end{tabular}\\[4pt]
+    \textbf{Falls Schüler da sind} (20.01.2027, Woche der Studienorientierung): Folien 2--4
+    sind ein optionaler Einstieg von etwa 15 Minuten; alle Folienangaben der Tabelle
+    verschieben sich dann um 3, und die Zeit kommt aus Wasserstein-GAN und Mode Collapse.\\[4pt]
     Beim GAN Lab die Regel aus 2025 beachten: \emph{früh aufhören}. Nach etwa zehn
     Minuten kippt es in Mode Collapse, und das ist genau der Moment zum Weitergehen.}
+\end{frame}
+
+% Optional (Studienorientierungswoche): Falls Schüler anwesend sind, Kurzzusammenfassung der bisherigen Inhalte.
+\begin{frame}
+  \frametitle{Falls Schüler da sind: Was ist Deep Learning?}
+
+  \begin{itemize}
+    \item Ein Programm, das \emph{nicht} Regeln befolgt, sondern aus Beispielen lernt.
+    \item Kern: ein \emph{Neuron} rechnet eine gewichtete Summe und entscheidet.
+    \item \emph{Lernen} heißt: die Gewichte so verschieben, dass ein Fehlermaß sinkt.
+    \item Viele Neuronen hintereinander: ein \emph{tiefes} Netz.
+  \end{itemize}
+
+  \note{Nur zeigen, wenn Schülerinnen und Schüler da sind; sonst überspringen
+    (Folien 2--4, zusammen etwa 15 Minuten). Ohne Fachbegriffe beginnen. Das
+    Ziel ist, dass sie den Faden der restlichen Sitzung halten können: Netz,
+    Fehler, Lernen. Zur Veranschaulichung eignet sich ein Beispiel aus ihrem
+    Alltag (Bilder erkennen, Übersetzung).}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Falls Schüler da sind: Was wir bisher gemacht haben}
+
+  \begin{itemize}
+    \item \textbf{Lernen:} Perzeptron, Fehlermaß (Loss), Gradientenabstieg,
+      Backpropagation -- wie ein Netz seine Fehler auf die Gewichte verteilt.
+    \item \textbf{Repräsentationen:} Autoencoder und VAE komprimieren Daten
+      und erzeugen neue; word2vec macht aus Wörtern Zahlenvektoren.
+    \item \textbf{Architekturen:} Faltungsnetze für Bilder, Transformer für Text.
+    \item \textbf{Praxis:} vortrainierte Sprachmodelle benutzen.
+  \end{itemize}
+
+  \note{Eine Zeile pro Block, nicht erklären -- es ist eine Landkarte.
+    Der rote Faden: Erst lernen wir, wie ein Netz lernt; dann, was es dabei
+    für interne Darstellungen aufbaut; dann, wie man es für Bilder und
+    Sprache baut.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Falls Schüler da sind: Heute}
+
+  \begin{center}
+    \Large
+    Zwei Netze spielen gegeneinander:\\
+    eines fälscht, eines prüft.
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \normalsize So lernt ein Netz, \emph{neue} Bilder zu erzeugen.
+  \end{center}
+
+  \note{Brücke zu den GANs. Der Fälscher/Prüfer-Vergleich wird auf die Generator-Folie
+    wieder aufgegriffen. Wenn die Gäste sichtlich folgen, bleibt der Rest
+    unverändert; sonst bei der Mathematik der Backprop-Wiederholung
+    großzügig kürzen -- sie ist Klausurstoff und gehört nur den Regulären.}
 \end{frame}
 
 \begin{frame}
