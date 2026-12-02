@@ -106,8 +106,10 @@ die Forumszeile am Ende jedes Kapitels; seit dem 2026-11-19 zwei weitere durch d
 Abschnitt „Vier Rechnungen mit zwei ReLUs“ in Kapitel 11 und den Richtigstellungskasten
 in Kapitel 9; seit dem 2026-11-26 eine weitere durch die Zeile zum Assessment-Center am
 Ende der Kapitel mit Fragen; seit dem 2026-11-30 eine weitere durch die
-Übersichtstabelle der Aktivierungsfunktionen in Kapitel 11): HTML ohne
-Warnungen, PDF **157 Seiten A4** lokal, 0 LaTeX-Fehler,
+Übersichtstabelle der Aktivierungsfunktionen in Kapitel 11; seit dem 2026-12-02 eine
+weitere durch den Abschnitt „Code-Beispiel: alle Varianten zugleich“ im Kapitel
+„Autoencoder“): HTML ohne
+Warnungen, PDF **158 Seiten A4** lokal, 0 LaTeX-Fehler,
 0 fehlende Glyphen, 5 überlange Zeilen. Das veröffentlichte PDF hat am 2026-11-14 **147**
 (auf dem Baum `7ccf9c9` gemessen, derselbe wie lokal; am 2026-11-12 waren es **143** gegen
 lokal 144, siehe unten). Die `--min-pages`-Untergrenze

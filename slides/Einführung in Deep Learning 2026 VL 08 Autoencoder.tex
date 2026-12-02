@@ -17,21 +17,57 @@
 \begin{frame}
   \titlepage
 
-  \note{\textbf{Ablauf, 90 Minuten.} 2025 verteilt auf das Ende von VL 7 und den Anfang
-    von VL 8 (dort 33 Min. für die Varianten):\\[2pt]
+  \note{\textbf{Ablauf, 90 Minuten.} Fassung vom 02.12.2026, mit den Code-Folien:\\[2pt]
     \begin{tabular}{@{}rll@{}}
-      0--10  & Folien 2--4   & Lernen ohne Label, die Idee\\
-      10--20 & Folien 5--6   & Loss, Schema, Vergleich mit PCA\\
-      20--30 & Folien 7--8   & MNIST, das Layout\\
-      30--45 & Folien 9--10  & \textbf{Code: Architektur und Training}\\
-      45--55 & Folie 11      & Tricks beim Training\\
-      55--65 & Folien 12--13 & Label Autoencoder, zwei Köpfe\\
-      65--75 & Folie 14      & Architektur-Tricks: Dropout, BatchNorm\\
-      75--88 & Folien 15--17 & Sparse und Denoising\\
-      88--90 & Folie 18      & Übungsblatt\\
+      0--5   & 2      & \textbf{Frage}: Aufwärmen mit Blatt 7\\
+      5--12  & 3--5   & Lernen ohne Label, die Idee\\
+      12--18 & 6--7   & Loss, Schema, Vergleich mit PCA\\
+      18--22 & 8--9   & MNIST, das Layout\\
+      22--34 & 10--12 & \textbf{In den Code}: Architektur und Training\\
+      34--40 & 13--14 & Tricks beim Training, Weight Decay im Code\\
+      40--45 & 15     & Klassifikator aus dem Encoder\\
+      45--51 & 16     & \textbf{Frage}: Softmax vor CrossEntropyLoss\\
+      51--58 & 17--18 & Zwei Köpfe -- Schema und Code\\
+      58--64 & 19--20 & Architektur-Tricks und ihr Code\\
+      64--70 & 21--22 & Sparse Autoencoder\\
+      70--76 & 23--25 & Denoising, Code, Diskussion\\
+      76--80 & 26     & \textbf{Die ganze Datei} (Vorlage für Blatt 8)\\
+      80--85 & 27--30 & \textbf{Frage}, Löcher im latenten Raum\\
+      85--87 & 31     & Übungsblatt\\
+      87--90 & 32--34 & \textbf{Ausblick: VAE}, dann Fragen\\
     \end{tabular}\\[4pt]
     Der Autoencoder ist das erste Modell, das nicht klassifiziert -- den Perspektivwechsel
-    („die Label sind die Eingaben selbst“) langsam machen.}
+    („die Label sind die Eingaben selbst“) langsam machen.
+    \textbf{Die Zahlen sind die der Fußzeile}, also Rahmen: 34 Rahmen auf 37 PDF-Seiten,
+    weil die drei Mitmachfragen sich in zwei Schritten aufbauen.
+    \textbf{Der Plan ist voll.} Wenn er reißt, in dieser Reihenfolge streichen: 22
+    (dicht gegen dünn), 20 (Architektur-Tricks im Code), von 25 nur die Tabelle und der
+    Schlusssatz; 26 geht auch in zwei Minuten, wenn man nur die Datei zeigt und eine Frage
+    stellt. Die drei Mitmachfragen bleiben stehen -- die letzte ist der Einstieg in VL 9. Nicht streichen: die zwei Köpfe (Folien 15--16) und der
+    VAE-Ausblick -- der eine ist die Pointe der Sitzung, der andere der Einstieg in VL 9.
+    2025 haben allein die Varianten 33 Minuten gekostet.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Zum Aufwärmen: Ihr Blatt 7}
+
+  \begin{mitmachfrage}
+    Der Encoder macht aus vier Maßen einer Schwertlilie zwei Zahlen, der Decoder
+    daraus wieder vier.\\[6pt]
+    Womit wird die Ausgabe beim Training verglichen?
+    \optionen{Mit der Iris-Art, also dem Label}{Mit den vier Maßen, die hineingingen}%
+             {Mit dem Mittelwert aller Blüten}{Mit einer zufälligen anderen Blüte}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort B. Das Ziel ist die Eingabe selbst -- deshalb braucht dieses Training kein
+  einziges Label. Die Art der Blüte steht zwar im Datensatz, wird aber nirgends benutzt.
+
+  \note{Fünf Minuten zum Aufwärmen, vor allem Inhalt. Die Frage greift zurück auf Blatt 7,
+    das heute um 12:00 fällig war -- alle haben den Code gelesen.
+    A ist die Antwort, die jemand gibt, der an Klassifikation denkt; genau diesen Reflex
+    will die Sitzung brechen. Nach der Auflösung direkt weiter: Wenn das Ziel die Eingabe
+    ist, was hindert das Netz daran, einfach die Identität zu lernen? Das ist Folie 5.}
 \end{frame}
 
 \begin{frame}
@@ -159,23 +195,24 @@
 \begin{frame}
   \frametitle{Jetzt in den Code}
 
-  \begin{center}
-    \Large
-    Wir wechseln ins Notebook und lesen den Code gemeinsam.
-  \end{center}
-
-  \bigskip
-  \begin{itemize}
-    \item Wo steckt der Flaschenhals?
-    \item Was ist hier das Label?
-    \item Woher kommt der latente Vektor, wenn wir \emph{neue} Bilder wollen?
+  \begin{itemize}\setlength{\itemsep}{10pt}
+  \item \texttt{iris-autoencoder.py} -- kennen Sie von Blatt 7
+  \item \texttt{denoising-autoencoder-mnist.py} -- Blatt 8, am Ende der Sitzung
   \end{itemize}
 
-  \note{Hier springen wir aus den Folien in den Code (MNIST-Notebook, Iris-Variante von
-    Blatt 7 als Vergleich). Die drei Fragen sind der Leseauftrag: Flaschenhals, Label,
-    Decoder allein benutzen. Die dritte ist die Anwesenheitsaufgabe von Blatt 7 und
-    der Aufhänger für den VAE. Danach geht es mit den Code-Folien zur Absicherung weiter,
-    oder man bleibt im Notebook, wenn die Diskussion trägt.}
+  \bigskip
+  \begin{center}
+    \normalsize
+    Drei Fragen beim Lesen:\\[6pt]
+    Wo steckt der Flaschenhals? \quad Was ist das Label?\\[4pt]
+    Woher kommt $z$, wenn wir \emph{neue} Bilder wollen?
+  \end{center}
+
+  \note{Ab hier wird gelesen statt erzählt. Die nächsten Folien zeigen die MNIST-Fassung
+    aus dem Skript, Kapitel 14; wer mitliest, hat sie im Browser.
+    Die drei Fragen bleiben die ganze Sitzung stehen. Die dritte ist die
+    Anwesenheitsaufgabe von Blatt 7 und zugleich der Aufhänger für den VAE -- sie wird
+    heute bewusst nicht beantwortet.}
 \end{frame}
 
 \begin{frame}[fragile]
@@ -250,6 +287,34 @@ for epoch in range(15):
     weiter sinkt.}
 \end{frame}
 
+\begin{frame}[fragile]
+  \frametitle{Code: Weight Decay}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+# ohne Regularisierung
+optimizer = optim.Adam(model.parameters(), lr=1e-3)
+
+# mit Weight Decay: ein Parameter, kein neuer Loss-Term
+optimizer = optim.Adam(model.parameters(), lr=1e-3,
+                       weight_decay=1e-5)
+  \end{lstlisting}
+
+  \begin{center}
+    \small
+    $\lambda$ zum Gradienten dazu $\;\Longleftrightarrow\;$
+    $\tfrac{\lambda}{2}\|W\|^2$ im Loss
+  \end{center}
+
+  \note{Kein eigener Term im Loss, sondern ein Parameter des Optimierers -- wie die
+    Lernrate. Der Optimierer zählt zu jedem Gradienten $\lambda W$ dazu; bei SGD heißt
+    das, dass die Gewichte in jedem Schritt mit $1 - \rho\lambda$ multipliziert werden,
+    daher der Name \emph{decay}.
+    Zwei Nebenbemerkungen, falls gefragt wird: Betroffen sind alle Parameter, die der
+    Optimierer kennt, auch die Biases. Und bei Adam ist Strafterm und Schrumpfen nicht
+    dasselbe -- \texttt{optim.AdamW} zieht das Schrumpfen aus dem Gradienten heraus.}
+\end{frame}
+
 \begin{frame}
   \frametitle{Supervised: Klassifikator aus dem Encoder}
 
@@ -270,6 +335,43 @@ for epoch in range(15):
 \end{frame}
 
 \begin{frame}
+  \frametitle{Läuft doch -- oder?}
+
+  \begin{mitmachfrage}
+    Der Kopf ist \texttt{nn.Linear(latent\_dim, 10)} \emph{plus}
+    \texttt{nn.Softmax(dim=1)}, der Loss \texttt{nn.CrossEntropyLoss()}.
+    Der Loss sinkt, die Accuracy steigt.\\[6pt]
+    Was ist der Fall?
+    \optionen{\textbf{Nötig:} der Loss erwartet Wahrscheinlichkeiten}%
+             {\textbf{Egal:} Softmax ändert die Reihenfolge nicht}%
+             {\textbf{Schädlich:} der Loss softmaxt selbst noch einmal}%
+             {\textbf{Unmöglich:} dafür meldet PyTorch einen Fehler}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort C. \texttt{CrossEntropyLoss} \emph{ist} LogSoftmax plus NLL. Der zweite Softmax
+  glättet die Werte fast zur Gleichverteilung: kleinere Gradienten, langsameres Lernen.
+  Nichts stürzt ab -- das ist das Tückische.
+
+  \note{\textbf{Der Zweck dieser Frage ist die Irritation}, nicht die Abfrage. Jede falsche
+    Antwort ist ein echter Denkfehler: \textbf{A} nimmt die Definition beim Wort
+    ($-\sum_c q(c)\log p(c)$ braucht Wahrscheinlichkeiten) und übersieht, dass der Loss sie
+    selbst erzeugt. \textbf{B} ist die Handbewegung „Softmax ist monoton, also egal“ --
+    richtig für die Vorhersage, falsch für den Gradienten. \textbf{D} ist das Vertrauen
+    darauf, dass die Bibliothek so etwas meldet; sie meldet es nicht, und deshalb fällt es
+    nicht auf. Wer A, B oder D wählt, hat das Konzept scheinbar verstanden
+    (\emph{fluency illusion}); die Auflösung zeigt den Riss.
+    Deshalb hier \emph{erst} abstimmen lassen, dann auflösen -- und die Begründung an der
+    Definition aufhängen: $\mathrm{CE}(q,p) = -\sum_c q(c)\log p(c)$ braucht zwar
+    Wahrscheinlichkeiten, aber \texttt{nn.CrossEntropyLoss} erzeugt sie selbst, numerisch
+    stabil (VL 4 und Blatt 5).
+    Gegenprobe zum Mitnehmen: Logits hinein bei \texttt{CrossEntropyLoss},
+    log-Wahrscheinlichkeiten bei \texttt{NLLLoss}. Unser Übungscode nimmt
+    \texttt{LogSoftmax} plus \texttt{NLLLoss} -- dasselbe in zwei Schritten, und ein
+    guter Vergleich gleich auf der Code-Folie.}
+\end{frame}
+
+\begin{frame}
   \frametitle{Warum nicht beides?}
 
   \begin{center}
@@ -287,6 +389,36 @@ for epoch in range(15):
     latente Raum darf nichts Wichtiges wegwerfen. Das ist die Pointe.}
 \end{frame}
 
+\begin{frame}[fragile]
+  \frametitle{Code: ein Encoder, zwei Köpfe}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+self.decoder = nn.Sequential(...)        # wie bisher
+self.label_predictor = nn.Linear(latent_dim, 10)
+
+def forward(self, x):
+    latent = self.encoder(x)
+    return latent, self.decoder(latent), \
+           self.label_predictor(latent)
+  \end{lstlisting}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+latent, reconstructed, label_pred = model(img)
+rec = reconstruction_criterion(reconstructed, img)
+cls = classification_criterion(label_pred, labels)
+loss = rec + cls
+  \end{lstlisting}
+
+  \note{Der Unterschied zur Architektur von vorhin ist eine einzige Zeile: ein zweiter
+    Kopf auf demselben latenten Vektor. Und im Training ein \texttt{+}.
+    Zwei Fragen stellen: Was passiert, wenn die beiden Terme sehr verschieden groß
+    sind? (Ein Gewicht davor, wie das $\beta$ gleich beim Sparse AE.) Und welcher Kopf
+    bekommt Logits? -- \texttt{nn.CrossEntropyLoss} will die Logits, also \emph{kein}
+    Softmax im \texttt{label\_predictor}.}
+\end{frame}
+
 \begin{frame}
   \frametitle{Tricks bei der Architektur}
 
@@ -295,13 +427,44 @@ for epoch in range(15):
   \item Swish statt ReLU (\texttt{nn.SiLU})
   \item \textbf{Dropout}: zufällig 30\,\% auf null, nur im Training
   \item \textbf{BatchNorm}: pro Batch normieren, Skalierung lernbar
+  \item \textbf{LayerNorm}: dasselbe, aber pro Datenpunkt über die Merkmale
   \end{itemize}
 
   \note{Dropout verhindert, dass sich das Netz auf einzelne Neuronen verlässt -- wirkt
     gegen Overfitting.
     BatchNorm: Mittelwert abziehen, durch Standardabweichung teilen, beides über den
     Batch. Warum das hilft, ist theoretisch kompliziert; praktisch hilft es. Der
-    Zusammenhang zur Feature-Skalierung aus VL 5 ist derselbe Gedanke, eine Schicht tiefer.}
+    Zusammenhang zur Feature-Skalierung aus VL 5 ist derselbe Gedanke, eine Schicht tiefer.
+    LayerNorm normiert über die Merkmale \emph{eines} Datenpunkts und braucht deshalb keinen
+    Batch -- wichtig bei kleinen Batches und bei variabler Länge. Deshalb steht in Transformern
+    (VL 10) LayerNorm und nicht BatchNorm.}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Code: die Tricks im Encoder}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+self.encoder = nn.Sequential(
+    nn.Linear(IMAGESIZE**2, 256),
+    nn.BatchNorm1d(256),   # ueber den Batch, je Merkmal
+    nn.SiLU(True),         # Swish statt ReLU
+    nn.Linear(256, 128),
+    nn.LayerNorm(128),     # ueber die Merkmale, je Punkt
+    nn.SiLU(True),
+    nn.Dropout(0.3),       # nur im Training
+    nn.Linear(128, latent_dim))
+  \end{lstlisting}
+
+  \begin{center}
+    \small \texttt{model.train()} / \texttt{model.eval()} schalten Dropout und BatchNorm um.
+  \end{center}
+
+  \note{Alles Layer, die man dazwischenschiebt -- keine neue Trainingslogik.
+    Die Zeile unten ist die Falle: Ohne \texttt{model.eval()} würfelt Dropout beim Testen
+    weiter, und BatchNorm normiert über den Testbatch statt mit den gelernten
+    Mittelwerten. Das Ergebnis hängt dann davon ab, was sonst noch im Batch liegt.
+    In unserem Übungscode steht genau dieser Stapel, mit vier Dropout-Schichten.}
 \end{frame}
 
 \begin{frame}
@@ -315,6 +478,12 @@ for epoch in range(15):
   \bigskip
   \begin{center}
     \normalsize mit $\varrho = 0{,}1$: jede Dimension im Mittel zu 10\,\% „an“.
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \footnotesize
+    \texttt{loss = rec + beta * kl\_divergence(rho, latent.mean(dim=0)).sum()}
   \end{center}
 
   \note{Die Loss-Funktion um einen \emph{Strafterm} ergänzen -- das ist das Muster, das
@@ -358,6 +527,185 @@ for epoch in range(15):
     Woche): kaputt machen, wiederherstellen lassen.}
 \end{frame}
 
+\begin{frame}[fragile]
+  \frametitle{Code: Rauschen dazu}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+def add_noise(inputs, noise_factor):
+    noisy = inputs + noise_factor * torch.randn_like(inputs)
+    return torch.clip(noisy, 0., 1.)
+
+noisy_img = add_noise(img, 0.3)
+latent, reconstructed, label_pred = model(noisy_img)
+rec = reconstruction_criterion(reconstructed, img)
+  \end{lstlisting}
+
+  \begin{center}
+    \small Hinein das verrauschte Bild, verglichen wird mit dem sauberen.
+  \end{center}
+
+  \note{Aus unserem Code zu Blatt 8. Die ganze Änderung sind zwei Zeilen:
+    Rauschen drauf, und das Modell bekommt \texttt{noisy\_img} statt \texttt{img}.
+    Die entscheidende Zeile ist die letzte -- der Loss vergleicht mit \texttt{img},
+    nicht mit \texttt{noisy\_img}. Wer dort \texttt{noisy\_img} schreibt, hat wieder
+    einen gewöhnlichen Autoencoder, nur mit schlechteren Daten.
+    \texttt{clip} hält die Pixel in $[0,1]$, passend zum Sigmoid am Ende des Decoders.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Denoising, Dropout, Data Augmentation}
+
+  \begin{center}
+    \small
+    \begin{tabular}{@{}lll@{}}
+      \textbf{} & \textbf{Rauschen wo?} & \textbf{Aufgabe}\\[4pt]
+      Dropout       & auf den Aktivierungen & unverändert\\[4pt]
+      Augmentation  & auf der Eingabe, Label bleibt & unverändert\\[4pt]
+      Denoising     & auf der Eingabe, Ziel bleibt sauber & \emph{neu}: entrauschen\\
+    \end{tabular}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \normalsize Derselbe Griff -- aber Denoising ändert die \emph{Aufgabe},\\
+    Augmentation nur die \emph{Daten}.
+  \end{center}
+
+  \note{Diskussion, nicht Vortrag. Drei Fragen in den Raum:
+    \textbf{(1)} Dropout und Denoising -- beides Rauschen. Unterschied? Dropout sitzt
+    \emph{im} Netz und nur im Training; die Aufgabe bleibt dieselbe. Denoising ändert
+    die Aufgabe selbst: verrauscht hinein, sauber heraus. Ein Denoising-AE rauscht auch
+    bei der Anwendung noch, wenn man will.
+    \textbf{(2)} Data Augmentation heißt: den Datensatz vergrößern durch Transformationen
+    der \emph{Eingabe}, die das \emph{Label} unberührt lassen -- eine gedrehte Katze ist
+    eine Katze. Beim Denoising-AE wird das Ziel dagegen \emph{neu gesetzt}: Ein
+    gewöhnlicher AE soll seine Eingabe ausgeben; augmentiert man ihn, müsste das Ziel
+    mitverrauschen. Dass es sauber bleibt, macht daraus eine andere Aufgabe. Derselbe
+    Griff, anderer Zweck -- das ist die Pointe der Folie, nicht eine Gleichsetzung.
+    \textbf{(3)} Und Dropout? Dieselbe Idee eine Schicht tiefer -- Augmentation im Raum
+    der Merkmale statt im Pixelraum. Vincent u.\,a. 2008 haben den Denoising-AE genau so
+    begründet.
+    Wenn Zeit fehlt: nur die Tabelle zeigen und die letzte Zeile sagen.}
+\end{frame}
+
+% Vollbild-Codefolie: Option `empty` des Themes schaltet Kopfband und Logo ab.
+\begin{frame}[empty,plain,fragile]
+  \vspace{-4mm}
+  {\usebeamercolor[fg]{frametitle}\small\textbf{\texttt{denoising-autoencoder-mnist.py} -- der wesentliche Teil}}
+  \vspace{1mm}
+
+  \lstset{basicstyle=\ttfamily\fontsize{5.4}{6.1}\selectfont,aboveskip=0pt,belowskip=0pt,
+          backgroundcolor=\color{white},frame=none,numbers=none}
+  \begin{columns}[t,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+class DenoisingLabelAutoencoder(nn.Module):
+    def __init__(self, latent_dim=4):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Linear(IMAGESIZE**2, 256),
+            nn.BatchNorm1d(256), nn.SiLU(True),
+            nn.Linear(256, 128),
+            nn.BatchNorm1d(128), nn.SiLU(True),
+            nn.Dropout(0.3),
+            nn.Linear(128, 64), nn.SiLU(True),
+            nn.Dropout(0.2),
+            nn.Linear(64, 32), nn.SiLU(True),
+            nn.Dropout(0.1),
+            nn.Linear(32, 16), nn.SiLU(True),
+            nn.Linear(16, latent_dim),
+            nn.Sigmoid())
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 16), nn.SiLU(True),
+            nn.Linear(16, 32), nn.SiLU(True),
+            nn.Linear(32, 64), nn.SiLU(True),
+            nn.Linear(64, 128), nn.SiLU(True),
+            nn.Linear(128, 256),
+            nn.BatchNorm1d(256), nn.SiLU(True),
+            nn.Linear(256, IMAGESIZE**2),
+            nn.Sigmoid())
+        self.label_predictor = nn.Sequential(
+            nn.Linear(latent_dim, 10),
+            nn.LogSoftmax(dim=1))
+
+    def forward(self, data):
+        latent = self.encoder(data)
+        return (latent,
+                self.decoder(latent),
+                self.label_predictor(latent))
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+\begin{lstlisting}
+model = DenoisingLabelAutoencoder(latent_dim=12)
+reconstruction_criterion = nn.MSELoss()
+classification_criterion = nn.NLLLoss()
+optimizer = optim.Adam(model.parameters(),
+                       lr=1e-3, weight_decay=1e-5)
+
+def add_noise(inputs, noise_factor):
+    noisy = inputs + noise_factor * torch.randn_like(inputs)
+    return torch.clip(noisy, 0., 1.)
+
+def kl_divergence(rho, rho_hat):
+    return (rho * torch.log(rho / rho_hat)
+      + (1 - rho) * torch.log((1 - rho) / (1 - rho_hat)))
+
+rho, beta = 0.1, 1e-3
+model.train()
+for epoch in range(num_epochs):
+    for img, labels in data_loader:
+        noisy_img = add_noise(img, 0.3)
+        latent, reconstructed, label_pred = \
+            model(noisy_img)
+        rho_hat = torch.mean(latent, dim=0)
+        sparsity = kl_divergence(rho, rho_hat).sum()
+        loss = (
+            reconstruction_criterion(reconstructed, img)
+            + classification_criterion(label_pred, labels)
+            + beta * sparsity)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+
+  \note{Die ganze Datei auf einer Folie -- weggelassen sind nur Datenladen, Plots und das
+    Speichern. Das ist die Vorlage für Blatt 8: Aufgabe 1 ist, sie zum Laufen zu bringen,
+    Aufgabe 2, Denoising und Sparsity wieder herauszunehmen.
+    Drei Fragen zum Lesen: \textbf{(1)} Welche Tricks von heute finden Sie wieder?
+    (BatchNorm, LayerNorm fehlt hier, Dropout, SiLU, Weight Decay, zwei Köpfe, Sparsity,
+    Rauschen -- alles.) \textbf{(2)} Warum \texttt{LogSoftmax} plus \texttt{nn.NLLLoss}
+    statt \texttt{nn.CrossEntropyLoss} auf den Logits? Beides ist dasselbe, in zwei
+    Schritten statt in einem. \textbf{(3)} Der Loss hat drei Summanden -- welcher gehört
+    zu welcher Folie von heute?
+    Zeigen, nicht vorlesen: an den drei Stellen stehenbleiben, die heute dran waren.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Und jetzt?}
+
+  \begin{mitmachfrage}
+    Unser Autoencoder ist trainiert. Wir würfeln einen latenten Vektor $z$ rein
+    zufällig und schicken ihn durch den \emph{Decoder}.\\[6pt]
+    Was kommt heraus?
+    \optionen{Eine neue, plausible Ziffer}{Meistens Matsch}%
+             {Immer dieselbe Ziffer}{Ein Fehler -- der Decoder braucht den Encoder}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort B. Technisch geht es (D ist falsch), aber der Decoder hat nur die Stellen
+  gesehen, an denen echte Daten liegen. Dazwischen ist er nie trainiert worden.
+
+  \note{Die Brücke zum VAE, und zugleich die Anwesenheitsaufgabe von Blatt 7: Dort sollen
+    sie mit \texttt{model.decoder} neue Blüten erzeugen -- woher $z$ kommt, ist die ganze
+    Frage.
+    Wer A sagt, hat die richtige Hoffnung und die falsche Erwartung; genau diese Lücke
+    schließt nächste Woche der VAE. Direkt weiter zum Bild mit den 300 Punkten.}
+\end{frame}
+
 \begin{frame}
   \frametitle{Das Problem mit dem latenten Raum}
 
@@ -373,7 +721,7 @@ for epoch in range(15):
 \end{frame}
 
 \begin{frame}
-  \frametitle{Die Idee: Rauschen dazu}
+  \frametitle{Die Idee: Rauschen im latenten Raum}
 
   \begin{center}
     \Large
@@ -409,7 +757,14 @@ for epoch in range(15):
   \frametitle{Übungsblatt}
 
   \begin{center}
-    \Large MNIST-Autoencoder selbst bauen.
+    \Large Den Code von eben zum Laufen bringen,\\
+    zerlegen und \emph{ein} Experiment damit machen.
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \normalsize Denoising und Sparsity herausnehmen, aufräumen,\\
+    Accuracy mitschreiben -- und einen Parameter variieren.
   \end{center}
 
   \bigskip
@@ -417,8 +772,88 @@ for epoch in range(15):
     Nächste Woche: den latenten Raum \emph{sampeln} -- VAE und word2vec.
   \end{center}
 
-  \note{Tipp fürs Blatt: erst zum Laufen bringen, dann hübsch machen. Adam nehmen, sonst
-    sieht man nichts. Rekonstruktionen plotten, nicht nur den Loss angucken.}
+  \note{Ausdrücklich sagen: Niemand baut hier ein Netz von null. Der Code liegt am Blatt,
+    gefragt ist Lesen, Umbauen und Beobachten -- und am Ende ein Vergleich, bei dem genau
+    ein Parameter variiert wird (Aktivierung, Lernrate, Dropout) und alles andere gleich
+    bleibt.
+    Tipps: erst zum Laufen bringen, dann aufräumen. Der \texttt{lambda}-Ausdruck im
+    Datenlader macht mit \texttt{num\_workers} Ärger -- eine benannte Funktion daraus
+    machen oder \texttt{num\_workers=0}. Rekonstruktionen plotten, nicht nur den Loss.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Nächste Woche: zwei Köpfe am Encoder}
+
+  \begin{center}
+    \Large
+    Encoder liefert $2L$ Ausgänge: $\mu_x$ und $\sigma_x$\\[14pt]
+    $L_{\text{VAE}} = \operatorname{MSE}(x, \operatorname{dec}(y))
+      + D_{KL}\bigl(q(y\mid x)\,\|\,\mathcal{N}(0,1)\bigr)$
+  \end{center}
+
+  \note{Ausblick, nicht Stoff -- einmal zeigen, dass die Teile von heute reichen.
+    Zwei Köpfe kennen wir seit einer Stunde; hier sitzen sie am Encoder und geben
+    Mittelwert und Streuung einer Wolke aus. Und der Loss ist wieder Rekonstruktion plus
+    Strafterm -- derselbe Bauplan wie beim Sparse Autoencoder, nur ist der Strafterm jetzt
+    eine KL-Divergenz zur Standardnormalverteilung.
+    Ohne diesen Term hätte das Training zwei Ausreden: $\sigma_x \to 0$ (dann ist es wieder
+    ein klassischer Autoencoder) oder $\mu_x$ explodieren lassen.
+    Offen bleibt: Wie fließt der Gradient durch das Sampling? Das ist der
+    Reparametrisierungstrick, und der ist der Anfang von VL 9.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Nächste Woche: der VAE im Bild}
+
+  \begin{center}
+    \includegraphics[width=0.66\textwidth]{vl08-vae-schema-einfach.png}
+  \end{center}
+
+  \note{Bewusst die einfache Fassung: Der Encoder gibt $\mu_x$ und $\sigma_x$ aus, daraus
+    wird \emph{gezogen}, der Decoder rekonstruiert. Mehr steht nicht im Bild -- weder
+    $y = \mu_x + \sigma_x\varepsilon$ noch der KL-Term. Beides kommt in VL 9, und zwar an
+    der Stelle, an der es gebraucht wird: der Trick, sobald jemand fragt, wie der Gradient
+    durch das Ziehen kommt, der KL-Term, sobald klar ist, dass das Training sonst
+    $\sigma_x \to 0$ lernt.
+    Der Lohn ist die Frage von vorhin: Jetzt \emph{kann} man $y \sim \mathcal{N}(0,1)$
+    würfeln und dekodieren, und es kommt kein Matsch heraus.
+    Wenn noch eine Minute bleibt: VAEs stecken in heutigen Bildgeneratoren -- bei Stable
+    Diffusion läuft die Diffusion im latenten Raum eines VAE.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Danke für Ihre Aufmerksamkeit}
+  \framesubtitle{Fragen?}
+
+  \textbf{Weiterlesen} -- beides frei verfügbar:
+  \begin{itemize}\setlength{\itemsep}{3pt}\small
+  \item Prince, \emph{Understanding Deep Learning}, Kap. 14:
+    \href{https://udlbook.github.io/udlbook/}{\texttt{udlbook.github.io/udlbook}}
+  \item Deisenroth, Faisal, Ong, \emph{Mathematics for Machine Learning}, Kap. 10:
+    \href{https://mml-book.github.io/}{\texttt{mml-book.github.io}}
+  \end{itemize}
+
+  \bigskip
+  \textbf{Weiterarbeiten} -- alles zu dieser Sitzung:
+  \begin{itemize}\setlength{\itemsep}{3pt}\small
+  \item Kapitel im Skript:
+    \href{https://voelkel.pages.cs.uni-duesseldorf.de/eidl-skript/autoencoder/}%
+    {\texttt{eidl-skript/autoencoder}}
+  \item Selbsttest mit Rückmeldung:
+    \href{https://assess.konradvoelkel.com/eidl/autoencoder/}%
+    {\texttt{assess.konradvoelkel.com/eidl/autoencoder}}
+  \item Fragen zum Kapitel, öffentlich lesbar:
+    \href{https://hai.konradvoelkel.com/eidl/f/kapitel/autoencoder/}%
+    {\texttt{hai.konradvoelkel.com/eidl/f/kapitel/autoencoder}}
+  \item Alles andere: Rocket.Chat \texttt{\#eidl-2026}
+  \end{itemize}
+
+  \note{Die Schlussfolie bleibt stehen, solange Fragen kommen -- deshalb steht darauf,
+    was jemand nach der Sitzung braucht. Alle fünf Adressen sind anklickbar.
+    Kurz einordnen: Das Assessment-Center stellt Multiple-Choice-Fragen zum
+    Kapitel und gibt Rückmeldung, die Antworten bleiben im Browser. Im Forum kann fragen,
+    wer den Kurscode aus ILIAS hat; mitlesen können alle. Rocket.Chat bleibt für alles,
+    was nicht zu einem Kapitel gehört.}
 \end{frame}
 
 \end{document}

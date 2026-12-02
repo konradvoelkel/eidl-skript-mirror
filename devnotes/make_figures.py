@@ -1006,6 +1006,36 @@ def vl08_vae_schema():
     save(fig, "vl08-vae-schema")
 
 
+def vl08_vae_schema_einfach():
+    """Erstkontakt-Fassung des VAE-Schemas (VL 8, Ausblick).
+
+    Zwei Unterschiede zu `vl08_vae_schema`: Der Sampling-Schritt steht als
+    $y \\sim \\mathcal{N}(\\mu_x, \\sigma_x)$ da statt als Reparametrisierung, und der
+    KL-Term fehlt. Beides kommt erst in VL 9 dazu; beim ersten Sehen soll das Bild nur
+    sagen, dass der Encoder eine Verteilung ausgibt und daraus gezogen wird.
+    """
+    fig, ax = plt.subplots(figsize=(9, 3))
+    ax.set_xlim(0, 13)
+    ax.set_ylim(0, 3.5)
+    ax.axis("off")
+    box(ax, (0.3, 1.2), 1.4, 1.0, "$x$", fc=HHU_ICE)
+    box(ax, (2.4, 1.2), 1.8, 1.0, "Encoder")
+    box(ax, (5.0, 2.1), 1.2, 0.8, r"$\mu_x$", ec=HHU_ORANGE)
+    box(ax, (5.0, 0.5), 1.2, 0.8, r"$\sigma_x$", ec=HHU_ORANGE)
+    box(ax, (7.2, 1.2), 1.8, 1.0, r"$y\sim\mathcal{N}(\mu_x,\sigma_x)$", ec=HHU_GREEN, fontsize=9)
+    box(ax, (9.8, 1.2), 1.6, 1.0, "Decoder")
+    box(ax, (12.0, 1.2), 0.9, 1.0, r"$\hat x$", fc=HHU_ICE)
+    arrow(ax, (1.7, 1.7), (2.4, 1.7))
+    arrow(ax, (4.2, 1.9), (5.0, 2.5))
+    arrow(ax, (4.2, 1.5), (5.0, 0.9))
+    arrow(ax, (6.2, 2.5), (7.2, 1.9))
+    arrow(ax, (6.2, 0.9), (7.2, 1.5))
+    arrow(ax, (9.0, 1.7), (9.8, 1.7))
+    arrow(ax, (11.4, 1.7), (12.0, 1.7))
+    ax.set_xlim(0, 13.2)
+    save(fig, "vl08-vae-schema-einfach")
+
+
 def vl08_word2vec():
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.8))
     for ax, t, left, right in [(axs[0], "CBOW: Kontext → Wort", 4, 1), (axs[1], "Skip-gram: Wort → Kontext", 1, 4)]:

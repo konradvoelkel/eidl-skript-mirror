@@ -1,105 +1,109 @@
-# Projektwortliste für devnotes/folienpruefliste.py — nur die Beamer-Folien
-#
-# Ein Wort pro Zeile; alles ab `#` ist Kommentar. Gelesen werden **beide** Listen: diese
-# und `sprachpruefliste-woerter.txt` vom Buch. Eingetragen wird hier nur, was in den
-# Folien steht und im Buch nicht vorkommt.
-#
-# **Warum getrennt?** Die Buchliste ist das Gedächtnis der Buchprüfung. Kippt man das
-# Folienvokabular hinein (`Tafelanschriebe`, `Labelphase`, die Namen aus den
-# Dozentennotizen), wird die Prüfung des Buchs stumpfer, ohne dass die der Folien
-# schärfer wird. Dieselbe Überlegung wie bei den 34 Scheintreffern in C1.
-#
-# **Ein Wort kommt erst hierher, wenn jemand es angesehen hat.** Angelegt am 2026-09-29
-# mit den 54 Wörtern, die nach den vier Filterstufen und der Buchliste übrig blieben.
-# Keines war ein Tippfehler — der eine echte Rechtschreibbefund der Folien
-# („Gradientabstieg“ statt „Gradientenabstieg“, VL 05) war schon behoben, als diese
-# Liste entstand, und steht deshalb nicht drin.
-#
-# Reihenfolge: alphabetisch nach Codepoint, damit ein Diff lesbar bleibt.
 
+#
+#
+#
+#
 Abb
-DL
-EiDL
-GMM
-Gefittetes
-Harleys
-ILIAS
-Ideami  # Javier Ideami, losslandscape.com (auf ideami.com geprüft)
-Interpretierbarkeitsforschung
-Kidger
-Kovariant
-Kovektor
-Labelphase
-Lernziele
-Matplotlib
-Ong
-Originalpaper
-Perspektivwechsel
-Pinkus
-Regularisierungsterm
-Rückbezug
-Saliency
-Shader
-Sigmoids
-Skalarproduktableitung
-Subwords
-Tafelanschriebe
-Testcases
-Tokenisierung
-Trenngeraden
-VL
-Yarotsky
+affinen  # „affine Abbildung“, Notiz zu Folie 19 in VL 06
+Agentic  # „Agentic Coding“, VL 01 Kurzgeschichte — englischer Eigenbegriff
+Appetithappen
+Backends  # Plural zu Backend (CUDA/ROCm unter PyTorch)
 bbycroft
 bert
 bipartiter
 conv
+Dhariwal
 dialogischste  # „der dialogischste Moment der Sitzung“ (VL 01) — Stimme des Autors
+DL
+# Dozentennotizen), wird die Prüfung des Buchs stumpfer, ohne dass die der Folien
 dtype
+Eadline  # Doug Eadline, Autor des HPCwire-Lesetexts (Byline am Original geprüft)
+EiDL
+# **Ein Wort kommt erst hierher, wenn jemand es angesehen hat.** Angelegt am 2026-09-29
+# Ein Wort pro Zeile; alles ab `#` ist Kommentar. Gelesen werden **beide** Listen: diese
+FN  # dito: false negative
+# Folien steht und im Buch nicht vorkommt.
+# Folienvokabular hinein (`Tafelanschriebe`, `Labelphase`, die Namen aus den
+Forwardpropagation  # Notiz zur neuen Folie 17 in VL 06, Gegenbegriff zu Backpropagation
+FP  # dito: false positive
+FSMT  # FairSeq Machine Translation, die Modellklasse des WMT19-Beispiels in VL 03
 ganlab
+geclippt
 geclustert
+Gefittetes
 gelabelt
+GenAI  # im wörtlichen Zitat aus dem HPCwire-Artikel
+Glattheit  # Notiz zu Folie 19 in VL 07, Yarotsky
+GMM
+# („Gradientabstieg“ statt „Gradientenabstieg“, VL 05) war schon behoben, als diese
+Harleys
+Ideami  # Javier Ideami, losslandscape.com (auf ideami.com geprüft)
+ILIAS
 insb  # „insb.“ steht nur in der Modulvorstellung; das Buch kürzt so nicht
+Interpretierbarkeitsforschung
 io
+# Keines war ein Tippfehler — der eine echte Rechtschreibbefund der Folien
+Kidger
+Kimi  # Kimi K2, Modellname (Moonshot AI)
 konzepte  # aus „Grundbegriffe und -konzepte“ — dito
+Kovariant
+Kovektor
+Labelphase
 labelt
+LayerNorm
+LayoutLM  # Modellname auf der Multimodal-Folie VL 03 (impira/layoutlm-document-qa, von huggingface.co/tasks)
 lernbar
+Lernziele
+# Liste entstand, und steht deshalb nicht drin.
 llm
 losslandscape
+Matplotlib
+matplotlib  # dito, VL 03 Folie 17
+# mit den 54 Wörtern, die nach den vier Filterstufen und der Buchliste übrig blieben.
 nd  # aus „2nd layer“ (VL 06), englische Ordnungszahl
+Nichol
+Ong
+Originalpaper
+Perspektivwechsel
+PIL  # Pillow/PIL in der Notiz zur Kanalachse, VL 03 Folie 17
+Pinkus
 poloclub
+# Projektwortliste für devnotes/folienpruefliste.py — nur die Beamer-Folien
+Pushforward  # dito, Vertiefung aus dem Autograd-Kapitel
+Quadriert
+quadrierte
 quantisiert
 rastern
-synthese  # aus „Sprach-erkennung und -synthese“ — Bindestrich-Anschluss
-tanh
-tensorflow
-Appetithappen
-Dhariwal
-Nichol
-TP  # Konfusionsmatrix, VL 01: true positive
-FP  # dito: false positive
-FN  # dito: false negative
+Regularisierungsterm
+# Reihenfolge: alphabetisch nach Codepoint, damit ein Diff lesbar bleibt.
 RMSE  # Wurzel des MSE, VL 01
-quadrierte
-Quadriert
-Backends  # Plural zu Backend (CUDA/ROCm unter PyTorch)
+Rückbezug
+Saliency
+# schärfer wird. Dieselbe Überlegung wie bei den 34 Scheintreffern in C1.
+Shader
+Sigmoids
+Skalarproduktableitung
 sklearn  # nur in einer Dozentennotiz, VL 01
-Agentic  # „Agentic Coding“, VL 01 Kurzgeschichte — englischer Eigenbegriff
-Kimi  # Kimi K2, Modellname (Moonshot AI)
+Subwords
 SWE  # SWE-bench Verified, Benchmarkname
-Eadline  # Doug Eadline, Autor des HPCwire-Lesetexts (Byline am Original geprüft)
-GenAI  # im wörtlichen Zitat aus dem HPCwire-Artikel
-UrhG  # Zitatrecht §51, nur in einer Dozentennotiz
-weiterzuklicken  # Dozentennotiz VL 02, Transitions parallel zur Tafel
-ViLT  # Modellname auf der Multimodal-Folie VL 03 (dandelin/vilt-b32-finetuned-vqa, 2026-10-28 geprüft)
-LayoutLM  # Modellname auf der Multimodal-Folie VL 03 (impira/layoutlm-document-qa, von huggingface.co/tasks)
-venv  # Dozentennotiz VL 03 zu uv run --with; der Befehl steht als Code auf Folie 11
-FSMT  # FairSeq Machine Translation, die Modellklasse des WMT19-Beispiels in VL 03
-uv  # das Paketwerkzeug; Zwischenüberschriften "Ohne uv"/"Mit uv" auf Folie 11 in VL 03
-PIL  # Pillow/PIL in der Notiz zur Kanalachse, VL 03 Folie 17
-matplotlib  # dito, VL 03 Folie 17
-vektorwertiges  # Folie 5 in VL 06, Hinweis zur Jacobi-Matrix
-Forwardpropagation  # Notiz zur neuen Folie 17 in VL 06, Gegenbegriff zu Backpropagation
-Pushforward  # dito, Vertiefung aus dem Autograd-Kapitel
+synthese  # aus „Sprach-erkennung und -synthese“ — Bindestrich-Anschluss
+Tafelanschriebe
+tanh
 Tanh  # Beschriftung des Playground-Schalters, Folie 19 in VL 06
-affinen  # „affine Abbildung“, Notiz zu Folie 19 in VL 06
-Glattheit  # Notiz zu Folie 19 in VL 07, Yarotsky
+tensorflow
+Testbatch
+Testcases
+Tokenisierung
+TP  # Konfusionsmatrix, VL 01: true positive
+Trenngeraden
+# und `sprachpruefliste-woerter.txt` vom Buch. Eingetragen wird hier nur, was in den
+unverrauschte
+UrhG  # Zitatrecht §51, nur in einer Dozentennotiz
+uv  # das Paketwerkzeug; Zwischenüberschriften "Ohne uv"/"Mit uv" auf Folie 11 in VL 03
+vektorwertiges  # Folie 5 in VL 06, Hinweis zur Jacobi-Matrix
+venv  # Dozentennotiz VL 03 zu uv run --with; der Befehl steht als Code auf Folie 11
+ViLT  # Modellname auf der Multimodal-Folie VL 03 (dandelin/vilt-b32-finetuned-vqa, 2026-10-28 geprüft)
+VL
+# **Warum getrennt?** Die Buchliste ist das Gedächtnis der Buchprüfung. Kippt man das
+weiterzuklicken  # Dozentennotiz VL 02, Transitions parallel zur Tafel
+Yarotsky

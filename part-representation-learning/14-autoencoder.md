@@ -228,6 +228,83 @@ Der latente Raum desselben Modells, per PCA auf zwei Dimensionen projiziert und 
 
 Die drei Abbildungen oben stammen aus einem *Denoising Sparse Label Autoencoder* – alle Tricks auf einmal, mit SiLU, BatchNorm und Dropout: verrauschte Eingabe hinein, sauberes Bild und Ziffer heraus, dazu ein Sparsity-Strafterm auf dem latenten Vektor.
 
+### Code-Beispiel: alle Varianten zugleich
+
+Sparse, Denoising und der zweite Kopf schließen einander nicht aus – sie lassen sich in einem Modell kombinieren, und genau das ist der Code, aus dem die drei Abbildungen oben stammen. Gegenüber dem Autoencoder vom Anfang des Kapitels kommen dazu: Batch Normalization und Dropout im Encoder, SiLU statt ReLU, ein Sigmoid am Ende des Encoders (für den Sparsity-Term), ein zweiter Kopf für die Ziffer und Weight Decay im Optimierer.
+
+```python
+class DenoisingLabelAutoencoder(nn.Module):
+    def __init__(self, latent_dim=12):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            nn.Linear(IMAGESIZE**2, 256),
+            nn.BatchNorm1d(256), nn.SiLU(True),
+            nn.Linear(256, 128),
+            nn.BatchNorm1d(128), nn.SiLU(True),
+            nn.Dropout(0.3),
+            nn.Linear(128, 64), nn.SiLU(True),
+            nn.Dropout(0.2),
+            nn.Linear(64, 32), nn.SiLU(True),
+            nn.Dropout(0.1),
+            nn.Linear(32, 16), nn.SiLU(True),
+            nn.Linear(16, latent_dim),
+            nn.Sigmoid(),
+        )
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 16), nn.SiLU(True),
+            nn.Linear(16, 32), nn.SiLU(True),
+            nn.Linear(32, 64), nn.SiLU(True),
+            nn.Linear(64, 128), nn.SiLU(True),
+            nn.Linear(128, 256),
+            nn.BatchNorm1d(256), nn.SiLU(True),
+            nn.Linear(256, IMAGESIZE**2), nn.Sigmoid(),
+        )
+        self.label_predictor = nn.Sequential(
+            nn.Linear(latent_dim, 10),
+            nn.LogSoftmax(dim=1),
+        )
+
+    def forward(self, data):
+        latent = self.encoder(data)
+        return latent, self.decoder(latent), self.label_predictor(latent)
+```
+
+Das Training unterscheidet sich an drei Stellen vom Training oben: Das Modell bekommt das *verrauschte* Bild, verglichen wird mit dem sauberen, und der Loss hat drei Summanden.
+
+```python
+model = DenoisingLabelAutoencoder(latent_dim=12).to(device)
+reconstruction_criterion = nn.MSELoss()
+classification_criterion = nn.NLLLoss()
+optimizer = optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-5)
+
+def add_noise(inputs, noise_factor):
+    noisy = inputs + noise_factor * torch.randn_like(inputs)
+    return torch.clip(noisy, 0., 1.)
+
+def kl_divergence(rho, rho_hat):
+    return (rho * torch.log(rho / rho_hat)
+            + (1 - rho) * torch.log((1 - rho) / (1 - rho_hat)))
+
+rho, beta = 0.1, 1e-3
+
+model.train()
+for epoch in range(num_epochs):
+    for img, labels in data_loader:
+        img, labels = img.to(device), labels.to(device)
+        noisy_img = add_noise(img, 0.3).to(device)
+        latent, reconstructed, label_pred = model(noisy_img)
+        rho_hat = torch.mean(latent, dim=0)
+        sparsity_penalty = kl_divergence(rho, rho_hat).sum()
+        loss = (reconstruction_criterion(reconstructed, img)
+                + classification_criterion(label_pred, labels)
+                + beta * sparsity_penalty)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+```
+
+Zwei Stellen lohnen einen zweiten Blick. Der Klassifikationskopf endet auf `nn.LogSoftmax` und der Loss ist `nn.NLLLoss` – das ist dasselbe wie `nn.CrossEntropyLoss` auf den Logits, nur in zwei Schritten statt in einem. Und der Sparsity-Term steht *im* `loss`, mit dem `backward()` gerechnet wird; eine Funktion, die ihn nur berechnet und in eine Anzeigevariable addiert, ändert am Training nichts.
+
 ### Bisher, und was es bringt
 
 Wir haben das Autoencoder-Design eingesetzt, um Bilder zu komprimieren (mit Sparsity Constraint), Bilder zu klassifizieren, Bilder zu entrauschen – und all das zusammen. Ein ML-System, welches diese Bilder verarbeiten soll, kann nun den fertig trainierten Encoder verwenden und direkt auf den Repräsentationen im Latent Space arbeiten. Das ist **Modularisierung im Training**: Der Encoder wird einmal trainiert und dann als Feature-Extraktor wiederverwendet.
