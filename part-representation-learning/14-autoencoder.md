@@ -15,6 +15,12 @@ die man in der Praxis antrifft.
 und das Bauen eines Netzes in PyTorch aus dem
 [Kapitel „Netze von Hand bauen“](../part-lernen/12-netze-von-hand.md).*
 
+[Vorlesungsaufzeichnung VL 8: Autoencoder](https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-8-autoencoder/92b8ab95dc12cac0a65175785adba9bc)
+
+:::{anywidget} ../widgets/mediathek.mjs
+{url: 'https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-8-autoencoder/92b8ab95dc12cac0a65175785adba9bc'}
+:::
+
 [Folien VL 8, S. 2–37](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl08.pdf#page=2)
 
 ## Lernen ohne Label
