@@ -15,6 +15,8 @@ die man in der Praxis antrifft.
 und das Bauen eines Netzes in PyTorch aus dem
 [Kapitel „Netze von Hand bauen“](../part-lernen/12-netze-von-hand.md).*
 
+[Folien VL 8, S. 2–37](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl08.pdf#page=2)
+
 ## Lernen ohne Label
 
 ### Im Kontrast zu unserem bisherigen Vorgehen
