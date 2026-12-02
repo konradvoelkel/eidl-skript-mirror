@@ -472,7 +472,7 @@ def pruefen(doc: str, seite: pathlib.Path, root: pathlib.Path, base: str) -> int
             continue
         src = re.search(r'\bsrc="([^"]*)"', tag, re.I)
         datei = quelle(src.group(1), seite, root, base) if src else None
-        if datei is None:
+        if src is None or datei is None:
             continue
         w_attr = re.search(r'\bwidth="(\d+)"', tag, re.I)
         h_attr = re.search(r'\bheight="(\d+)"', tag, re.I)

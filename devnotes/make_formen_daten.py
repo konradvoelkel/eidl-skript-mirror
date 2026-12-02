@@ -106,14 +106,15 @@ class FormenFest(Dataset):
     def __len__(self):
         return len(self.y)
 
-    def __getitem__(self, i):
-        return self.x[i], int(self.y[i])
+    def __getitem__(self, index):
+        return self.x[index], int(self.y[index])
 
 
 # ---------------------------------------------------------------- Netz und Training
 
 def mlp(breite=(256, 128), size=32):
-    schichten, davor = [nn.Flatten()], size * size
+    schichten: list[nn.Module] = [nn.Flatten()]
+    davor = size * size
     for b in breite:
         schichten += [nn.Linear(davor, b), nn.ReLU()]
         davor = b

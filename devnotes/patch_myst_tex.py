@@ -182,7 +182,11 @@ def patche(pfad: Path) -> int:
             fehler += 1
             continue
         # Fuer die Meldung die wirklich gefundene Stelle zeigen, nicht das Muster.
-        gefunden = alt.search(fenster).group(0) if isinstance(alt, re.Pattern) else alt
+        if isinstance(alt, re.Pattern):
+            treffer = alt.search(fenster)
+            gefunden = treffer.group(0) if treffer else alt.pattern
+        else:
+            gefunden = alt
         ersetzt = ersetze(alt, neu, fenster)
         text = text[:start] + ersetzt + text[start + fenstergroesse :]
         geaendert = True

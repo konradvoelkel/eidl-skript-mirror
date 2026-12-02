@@ -336,7 +336,7 @@ def vl01_neuron():
         p, q = np.array([0.85, y]), np.array([2.6, 0.15 * y])
         n = np.array([-(q - p)[1], (q - p)[0]]) / np.linalg.norm(q - p)
         m = p + 0.4 * (q - p) + 0.22 * n * (1 if y >= 0 else -1) * (1 if n[1] >= 0 else -1)
-        ax.text(*m, f"$w_{i}$", ha="center", va="center", fontsize=9, color=HHU_DARK)
+        ax.text(m[0], m[1], f"$w_{i}$", ha="center", va="center", fontsize=9, color=HHU_DARK)
     ax.add_patch(Circle((3.6, 0), 0.95, fc="white", ec=HHU_BLUE, lw=2))
     ax.text(3.6, 0.2, r"$\zeta=\sum_j w_j x_j$", ha="center", va="center", fontsize=10)
     ax.text(3.6, -0.3, r"$y=\tau(\zeta)$", ha="center", va="center", fontsize=10)  # tau: beliebige Aktivierung, sigma ist im Buch die logistische

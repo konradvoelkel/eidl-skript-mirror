@@ -259,7 +259,10 @@ def ohne_suffix(name: str, suffix: str | None) -> str:
 def kapitel_graph(site: str, slug: str, position: int, datum: str, doc: str,
                   buch: dict, suffix: str | None) -> dict:
     url = f"{site}/{slug}/"
-    name = ohne_suffix(meta(doc, "property", "og:title"), suffix)
+    titel = meta(doc, "property", "og:title")
+    if titel is None:
+        sys.exit(f"FEHLER: {slug}: kein og:title, aus dem der Kapitelname kaeme")
+    name = ohne_suffix(titel, suffix)
     kapitel = {
         "@type": ["Chapter", "LearningResource"],
         "@id": f"{url}#chapter",

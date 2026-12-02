@@ -42,6 +42,7 @@ dev = [
  "mystmd>=1.15,<2",
  "pyyaml>=6.0.3",
  "ruff",
+ "ty>=1,<2",
 ]
 # Alles, was devnotes/make_figures.py braucht – ohne torch, das in den Hauptabhängigkeiten
 # steckt und für eine Abbildung ein Gigabyte nachzieht. Aufruf:
@@ -60,3 +61,11 @@ figures = [
 
 [tool.uv]
 package = false
+
+# Typprüfung: `uv run ty check tools devnotes _site/vendor/install_template.py`. Vorher gab es in
+# diesem Repo keinen Typprüfer, nur ruff; der Stand beim Einführen am 2026-12-02 waren zwölf
+# Befunde, zehn davon echte (ein `re.search(...)` ohne Prüfung auf None), alle behoben.
+# Playwright und language_tool_python stehen in keiner Abhängigkeitsgruppe: das eine
+# braucht nur `hydration.py --check-rendered`, das andere nur das Grammatikskript.
+[tool.ty.analysis]
+allowed-unresolved-imports = ["playwright.**", "language_tool_python.**"]

@@ -516,7 +516,10 @@ def check(root: pathlib.Path, base: str, lang: str) -> int:
         if not any(t["s"] == 'link[rel="canonical"]' for t in tags):
             sys.exit(f"FEHLER: {f} hat keinen Canonical, den der Wächter halten könnte")
         for sel in keep:
-            if BEWAHRT_RE[sel].search(head).start() > head.find(MARKER):
+            treffer = BEWAHRT_RE[sel].search(head)
+            if treffer is None:
+                sys.exit(f"FEHLER: {f}: {sel} steht nicht im <head>")
+            if treffer.start() > head.find(MARKER):
                 sys.exit(
                     f"FEHLER: {f}: {sel} steht hinter dem Wächter -- der greift die"
                     " bewahrten Knoten beim Parsen, dann wäre dieser nicht dabei"

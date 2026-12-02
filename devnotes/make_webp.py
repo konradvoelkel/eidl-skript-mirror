@@ -137,7 +137,7 @@ def bauen(quelle: pathlib.Path) -> tuple[int, int, str]:
         if im.width >= HALB_AB_PX:
             if im.mode not in ("RGB", "RGBA"):
                 im = im.convert("RGBA" if "transparency" in im.info or im.mode in ("LA", "PA") else "RGB")
-            klein = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+            klein = im.resize((im.width // 2, im.height // 2), Image.Resampling.LANCZOS)
             puffer = io.BytesIO()
             klein.save(puffer, "WEBP", quality=90, method=6)
             ziel_halb(quelle).write_bytes(puffer.getvalue())
