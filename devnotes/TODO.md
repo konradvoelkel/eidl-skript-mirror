@@ -313,6 +313,21 @@ siehe `erledigt.md`).
 
 ## Beamer-Folien (Schritt 4 des Migrationsplans)
 
+- [ ] **Für den Durchgang 2027/28: Schlussfolie und Publikumsfragen in VL 1 bis 7 nachrüsten**
+  (Konrad, 2026-12-02). Ab VL 8 bekommt jedes neue Deck beides, und zwar beim Bauen, nicht
+  nachträglich: eine **Schlussfolie** „Danke für Ihre Aufmerksamkeit / Fragen?“ mit Weiterlesen
+  (verlinkt, nicht „steht im Skript“), dem Kapitel im Skript, dem Assessment-Center
+  (`assess.konradvoelkel.com/eidl/<slug>/`), dem Forum
+  (`hai.konradvoelkel.com/eidl/f/kapitel/<slug>/`) und Rocket.Chat; dazu **zwei bis drei
+  Mitmachfragen** (`mitmachfrage` plus `\optionen` aus dem Header, `\pause`, dann `\antwort`),
+  verteilt auf Anfang, Mitte und den Übergang zur nächsten Sitzung. Muster: VL 8 (Rahmen 2, 16,
+  27 und 34). Die Fragen sollen **kognitive Dissonanz aufdecken statt abfragen** — jede falsche
+  Antwort ein echter Denkfehler, alle vier gleich lang und gleich gebaut, damit sich die richtige
+  nicht an der Form verrät, und die Auflösung greift jeden Irrweg einzeln auf (Konrads
+  Begründung: gegen die *fluency illusion*). **VL 1 bis 7 bleiben, wie sie sind** — das wird
+  dieses Semester nicht nachgeholt, sondern beim Neuschnitt für 2027/28 erledigt. VL 1 hat schon
+  drei Mitmachfragen und eine Schlussfolie und ist insoweit das zweite Muster.
+
 - [ ] **Decks 12 bis 14 umschneiden, in der Weihnachtspause und erst nach VL 10.** Zu bewegen:
   * „Latente Räume geometrisch“ aus Deck 14 nach vorn in Deck 12 (Deck 12 hat 15 Rahmen, das dünnste
     neben VL 15, und verträgt es).

@@ -82,6 +82,20 @@ aktualisiert auch diese Kopie oder löscht sie. Und ein Pfad in `TEXINPUTS`, der
   Gesprächsanlass; die Notizen enthalten die Dialogmuster aus den Aufzeichnungen
   2025/26 (`transcripts/*/notiz.md`, nicht im Repo), Zeitbudgets und die Fragen,
   die im Hörsaal gestellt werden.
+* **Jedes Deck ab VL 8 bekommt eine Schlussfolie und zwei bis drei Mitmachfragen**
+  (Konrad, 2026-12-02; VL 1 bis 7 werden erst beim Neuschnitt für 2027/28 nachgezogen,
+  siehe `devnotes/TODO.md`). Die **Schlussfolie** heißt „Danke für Ihre Aufmerksamkeit“ mit
+  Untertitel „Fragen?“ und trägt die Adressen selbst, nicht den Hinweis, dass sie im Skript
+  stehen: die ein, zwei Bücher zum Kapitel mit ihrer Adresse, das Kapitel im Skript, das
+  Assessment-Center (`assess.konradvoelkel.com/eidl/<slug>/`), das Forum
+  (`hai.konradvoelkel.com/eidl/f/kapitel/<slug>/`) und Rocket.Chat `#eidl-2026`; `<slug>` ist
+  die Seitenadresse des Kapitels. Sie steht **nach** der Blattansage und nach einem etwaigen
+  Ausblick. Die **Mitmachfragen** kommen aus dem Header (`mitmachfrage`, `\optionen`, `\pause`,
+  `\antwort`) und stehen am Anfang, in der Mitte und vor dem Übergang zur nächsten Sitzung.
+  Sie fragen nicht ab, sondern **decken einen Denkfehler auf**: Jede falsche Antwort ist ein
+  Irrweg, den jemand wirklich geht, alle vier sind gleich lang und gleich gebaut (damit sich
+  die richtige nicht an der Form verrät), und die Auflösung greift jeden Irrweg einzeln auf.
+  Muster: VL 8, Rahmen 2, 16, 27 und 34.
 * **Übungsblätter ohne Nummer** nennen („Übungsblatt“, „eine Übungsaufgabe“, „das nächste Blatt“),
   auf Folien wie in Notizen. Die Zuordnung Blatt ↔ Woche kann sich noch verschieben
   (`devnotes/TODO.md`); Nummern in den Decks wären dann falsch, ohne dass es jemand merkt.
