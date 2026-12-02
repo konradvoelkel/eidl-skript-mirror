@@ -351,6 +351,16 @@ Datierte Protokolle größerer Umbauten liegen daneben als `build-log-<datum>.md
   samt Einladungslink, das Forum-Objekt ist gelöscht (der Block „Foren“ verschwand mit ihm).
 
 ### Infrastruktur
+- [x] **mystmd 1.13.0 auf 1.15.0, und `ty` als Typprüfer**, 2026-12-02. `pyproject.toml`,
+  `uv.lock` und `Dockerfile` zusammen angehoben (Theme 2.1.1 war schon das neueste). Gegen
+  1.13.0 am selben Baum gemessen: `patch_myst_tex.py` greift weiter, PDF 158 Seiten, der
+  Text per `pdftotext` zeilengleich; die 33 HTML-Seiten und ihre JSON unterscheiden sich
+  nur in den zufälligen `key`- und `id`-Werten. Der Hinweis „implizite Überschrift" zu
+  `#richtigstellung-zur-aufzeichnung` ist behoben (explizites Label, derselbe Anker).
+  `ty` 1.0.0 ersetzt nichts, es gab hier keinen Typprüfer (mypy steht nur in eipy):
+  `uv run ty check tools devnotes _site/vendor/install_template.py`, zwölf Befunde, zehn
+  davon echte (`re.search(...)` ohne Prüfung auf `None`) behoben, zwei fehlende Module
+  (`playwright`, `language_tool_python`) in `[tool.ty.analysis]` erlaubt. Nicht in der CI.
 - [x] **Kastenkopfzeilen sind Absätze, das Pilcrow ist CSS**, 2026-11-30, §3 und §6.1 des
   vierten Audits. Zwei Eingriffe in derselben Patch-Schicht
   (`_site/vendor/install_template.py`), beide am gerenderten DOM gemessen, einmal gegen

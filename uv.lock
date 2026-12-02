@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.13.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -468,7 +468,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "mystmd", specifier = ">=1.13,<2" },
+    { name = "mystmd", specifier = ">=1.15,<2" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "ruff" },
 ]
@@ -1164,15 +1164,15 @@ wheels = [
 
 [[package]]
 name = "mystmd"
-version = "1.13.0"
+version = "1.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "nodeenv" },
     { name = "platformdirs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/95/7f/49a14de2a922c68bde6c6023e98cb52c6b831d8218673edafa1d6be7fc63/mystmd-1.13.0.tar.gz", hash = "sha256:8dfa76bdf286811483d3a9ce1a7a68b4467c3c48c75864bd5e49da9e3be31fbb", size = 2878759, upload-time = "2026-11-12T11:41:58.314Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6c/ed/2922a37902b5ee0ca2811decbf2c1dc3bc2280ce981530b5fe4cb1a8d180/mystmd-1.15.0.tar.gz", hash = "sha256:b4529e76656a47fec0b2af1f54985e459a98a6fce4acdd21f20ea181aa3de75d", size = 2842849, upload-time = "2026-12-01T11:16:36.397Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/42/1be42450362eaa695bf9858963abed16548ad53d64c449b33efbcb67dc79/mystmd-1.13.0-py3-none-any.whl", hash = "sha256:af8eb053e4141dedfdabca2cc310cf8ae79a7014b9f1a529901eac0a9dafbb8d", size = 2910961, upload-time = "2026-11-12T11:41:55.903Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/3f/dd906deeee3c8058b2898bf7ee28184be93d36a2bd3a236054d60993b6e3/mystmd-1.15.0-py3-none-any.whl", hash = "sha256:e73374ef4e3bcdbc19c6bd9f6d2c0000872d5f6d2f3e5703e539660a1044e496", size = 2873575, upload-time = "2026-12-01T11:16:34.508Z" },
 ]
 
 [[package]]

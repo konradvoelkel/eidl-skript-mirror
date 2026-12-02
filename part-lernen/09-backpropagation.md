@@ -297,6 +297,7 @@ Prince, [*UDL*](https://udlbook.github.io/udlbook/), Kap. 7 (Gradients and initi
 Die Begriffe dieses Kapitels in je ein bis drei Sätzen: [Glossar zur Klausurvorbereitung](../glossar.md).
 :::
 
+(richtigstellung-zur-aufzeichnung)=
 ## Richtigstellung zur Aufzeichnung
 
 Ab etwa 1:26 wird in der Aufzeichnung an der Tafel $\operatorname{ReLU}(x) + \operatorname{ReLU}(-x)$ durchgerechnet, und das Ergebnis wird mit „also auch null“ angegeben. Das ist falsch: Nachgesehen wurde nur der Fall $x < 0$. Für $x > 0$ ist $\operatorname{ReLU}(x) = x$ und $\operatorname{ReLU}(-x) = 0$, die Summe also $x$. Richtig ist
