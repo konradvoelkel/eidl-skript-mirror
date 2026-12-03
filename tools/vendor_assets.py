@@ -136,6 +136,21 @@ def strip_integrity(doc: str, local: str) -> str:
     return re.sub(r"<link\b[^>]*>", fix, doc)
 
 
+def strip_integrity_js(doc: str, href: str) -> str:
+    """Dasselbe im JS-Bundle: `{rel:`stylesheet`,href:`<lokal>`,integrity:`..`,crossOrigin:`..`}`.
+
+    **Beides muss weg, nicht nur im HTML.** Das Theme rendert den Link im Client aus diesem
+    Objekt; traegt er dort `integrity`/`crossOrigin`, im ausgelieferten HTML aber nicht,
+    wirft React beim Hydrieren #418 (am 2026-12-03 per Bisect ueber die pages-Schritte
+    gefunden: sauber nach `dead_css.py`, #418 erst nach diesem Schritt; mit nur einem der
+    beiden Faelle behoben -- JS ohne SRI oder HTML mit SRI -- ist die Konsole leer).
+    """
+    pat = re.compile(
+        r"(href:`" + re.escape(href) + r"`)(?:,integrity:`[^`]*`)?(?:,crossOrigin:`[^`]*`)?"
+    )
+    return pat.sub(r"\1", doc)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("html_dir")
@@ -180,9 +195,11 @@ def main() -> None:
             if f"{args.base}/{local}" in doc:
                 referenced[local] = True
         if doc != before:
-            if f.suffix == ".html":
-                for _, _, local in ASSETS:
+            for _, _, local in ASSETS:
+                if f.suffix == ".html":
                     doc = strip_integrity(doc, local)
+                else:
+                    doc = strip_integrity_js(doc, f"{args.base}/{local}")
             f.write_text(doc, encoding="utf-8")
 
     # Nachbedingungen, keine Bilanz dieses Laufs: zweimal laufen ist ein zulaessiger
