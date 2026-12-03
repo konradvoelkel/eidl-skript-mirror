@@ -351,6 +351,22 @@ Datierte Protokolle größerer Umbauten liegen daneben als `build-log-<datum>.md
   samt Einladungslink, das Forum-Objekt ist gelöscht (der Block „Foren“ verschwand mit ihm).
 
 ### Infrastruktur
+- [x] **React #418 auf jeder Seite: Ursache gefunden, zwei Stellen**, 2026-12-03 (lokal
+  behoben, noch nicht committet). Bisect über die `pages`-Schritte auf einer Kopie von
+  `_build/html`, je Schritt Konsole im Browser (Playwright, 5 s nach `load`): Rohbuild und
+  nach `dead_css.py` sauber, #418 ab `tools/vendor_assets.py`; mit dessen Fix sauber bis
+  `trailing_slash.py`, #418 wieder ab `tools/no_css_dialog.py`. (1) `vendor_assets.py`
+  nahm `integrity`/`crossorigin` nur im HTML vom KaTeX-Link, das Bundle rendert den Link
+  im Client weiter mit beidem: Server- und Client-Baum weichen ab. Gegenproben: JS ohne
+  SRI oder HTML mit SRI, beides leer. (2) `no_css_dialog.py` leerte nur das HTML; die
+  Komponente im Bundle gab den `<dialog>` weiter zurück. Jetzt gibt sie `null` zurück
+  (`return null;` vorgesetzt). Ganze Kette danach, alle `--check` grün, auf `/`, `/rnn/`,
+  `/backpropagation/` keine Fehlermeldung. Am gerenderten DOM ohne `hydration.py` gemessen:
+  Canonical, `og:*`, `twitter:card`, `ld+json`, `lang` bleiben stehen; verloren gehen der
+  Titelzusatz der Landingpage, dazu kommt ein wurzelrelatives `og:image`. Der Wächter bleibt.
+  Docs nachgezogen (`CLAUDE.md`, Docstrings von `hydration.py`, `image_dims.py`,
+  `outline_reserve.py`, `trailing_slash.py`, `zitierzeile.py`). Offen: die ausgelieferte Seite
+  nach dem Deploy; ob der Wächter entfallen kann.
 - [x] **mystmd 1.13.0 auf 1.15.0, und `ty` als Typprüfer**, 2026-12-02. `pyproject.toml`,
   `uv.lock` und `Dockerfile` zusammen angehoben (Theme 2.1.1 war schon das neueste). Gegen
   1.13.0 am selben Baum gemessen: `patch_myst_tex.py` greift weiter, PDF 158 Seiten, der

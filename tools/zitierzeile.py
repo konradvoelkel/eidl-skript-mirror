@@ -38,8 +38,10 @@ seine eigenen Metadaten.
 ## Wo gepatcht wird, und warum an genau diesen Stellen
 
 Die Zeile ist **Fließtext**, kein Kopf-Tag -- und genau darum reicht das Markup nicht. Das
-Theme rendert den Rumpf nach der Hydration aus der Nutzlast neu (React #418/#423, siehe
-`tools/hydration.py`); was nur im Markup steht, ist nach dem ersten Frame weg. Dasselbe
+Theme rendert den Rumpf nach der Hydration aus der Nutzlast neu (so beim Schreiben dieses
+Skripts mit React #418/#423, siehe `tools/hydration.py`; #418 ist seit dem 2026-12-03
+behoben, die Regel bleibt: stimmen Markup und Nutzlast nicht ueberein, kommt er zurueck);
+was nur im Markup steht, ist nach dem ersten Frame weg. Dasselbe
 hat `tools/webp.py` für die Bildadressen und `tools/trailing_slash.py` für die
 Kapitellinks gelernt. Gepatcht wird deshalb:
 

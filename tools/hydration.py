@@ -94,6 +94,30 @@ und Wurzel frisch nachschlägt, ist jetzt Vorsorge statt Notwendigkeit. Zahlen u
 `devnotes/build-log-2026-11-22-hydration.md`.
 
 
+Nachtrag 2026-12-03: Die Ursache von #418 ist gefunden und behoben
+-------------------------------------------------------------------
+
+Bisect über die Schritte des `pages`-Jobs (Kopie von `_build/html`, nach jedem Schritt die
+Konsole im Browser, 5 s nach `load`): Rohbuild und `dead_css.py` sauber, #418 ab
+`vendor_assets.py`, nach dessen Fix sauber bis `trailing_slash.py`, wieder #418 ab
+`no_css_dialog.py`. **Beide Male war das HTML geändert und das Bundle nicht**: Der
+KaTeX-Link trug im Bundle weiter `integrity` und `crossOrigin`, im HTML nicht, und der
+`<dialog id="myst-no-css">` fehlte im HTML, während die Komponente ihn im Bundle weiter
+rendert. Beide Schritte schreiben seitdem das Bundle mit; die Konsole ist leer.
+
+**Was der Wächter danach noch tut, am gerenderten DOM gemessen** (Kette ohne diesen
+Schritt, `/` und `/rnn/`, vor und 5 s nach der Hydration): `lang`, Canonical, `og:*`,
+`twitter:card`, `ld+json`, Markdown-`alternate`, `bildmasse`, `gliederungsplatz` bleiben
+stehen, der `myst-no-css`-Kasten kommt nicht zurück. Verloren gehen zwei Dinge: der
+**Titelzusatz der Landingpage** („— Vorlesungsskript, HHU Düsseldorf“) und, als Zugang,
+ein zweites, wurzelrelatives `og:image` samt `name="image"` (das Theme baut sie aus der
+Nutzlast neu). Beides deckt dieser Schritt, der Titel über den Wächter, das Bild über die
+absolute Karte in der Nutzlast. **Nicht gemessen:** ob der Wächter ohne diese beiden
+Anlässe entfallen könnte, und die ausgelieferte Seite nach dem Deploy. Die Abschnitte
+darüber (die Tabelle, „Nachtrag 2026-11-22“, die Liste der bewahrten Knoten) beschreiben
+den Zustand **vor** dem 2026-12-03.
+
+
 Welcher Weg für welches Tag -- das ist keine Geschmacksfrage
 ------------------------------------------------------------
 

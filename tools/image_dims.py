@@ -28,6 +28,10 @@ muss ein <style> je Seite zurueckhaengen. **In eidl schlaegt sie nicht fehl** --
 Fehlermeldung, und nach der Hydration tragen die Abbildungen weiter ihr loading="lazy"
 aus head_meta.py. Die Attribute halten hier also beim ersten Laden.
 
+*Nachtrag 2026-12-03:* Die Aussage „schlaegt nicht fehl“ stimmte bis zum 2026-12-03 nicht
+(React #418 auf jeder Seite, seit dem 2026-11-15 bekannt, siehe `hydration.py`); sie gilt
+seitdem, weil `vendor_assets.py` und `no_css_dialog.py` das Bundle mitschreiben.
+
 Das Stylesheet ist hier **eines fuer das ganze Buch** -- je Abbildung aller Seiten eine
 Regel
 

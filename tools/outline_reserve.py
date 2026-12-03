@@ -42,6 +42,9 @@ eidl gelingt die Hydration (siehe `image_dims.py`), der Kopf bleibt stehen, und 
 Selektor auf die **eigenen Klassen des Themes** trifft den Kasten, wie immer er
 gerendert wurde, und eine Fassung fuer zwei Repos ist weniger als zwei.
 
+*Nachtrag 2026-12-03:* "In eidl gelingt die Hydration" gilt erst seit dem 2026-12-03; davor
+trat auch hier #418 auf (siehe `hydration.py`). Am Griff aendert das nichts.
+
 Der Selektor ist am 2026-10-29 in beiden Fassungen gegengeprueft: im ausgelieferten HTML
 trifft er genau einen `<div>`, dessen einziges Kind das leere `<nav>` ist, und im
 hydrierten DOM genau denselben Knoten, dann mit `div.myst-outline-section` darin. Mehr

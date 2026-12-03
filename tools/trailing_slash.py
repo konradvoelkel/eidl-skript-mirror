@@ -33,8 +33,9 @@ ausliefert und hier nichts aendert.
 Markup allein reicht nicht, Nutzlast allein auch nicht
 ------------------------------------------------------
 
-Die Hydration schlaegt auf jeder Seite fehl (React #418, siehe `hydration.py`) und
-rendert das ganze Dokument neu, `<main>` inbegriffen. Am 2026-10-29 mit einem Proxy
+Die Hydration schlug auf jeder Seite fehl (React #418, siehe `hydration.py`; seit dem
+2026-12-03 behoben) und renderte das ganze Dokument neu, `<main>` inbegriffen. Die Regel
+gilt weiter: Markup und Nutzlast muessen zusammen stimmen, sonst kommt #418 zurueck. Am 2026-10-29 mit einem Proxy
 gemessen, der eine bearbeitete `/kmeans/` ausliefert und alles andere vom Live-Server
 holt, je Variante im Browser 7 s nach dem Laden nachgesehen:
 
