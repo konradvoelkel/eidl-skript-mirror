@@ -3,6 +3,9 @@
 % und 16-word2vec.md. Die fünf Graphen-Rahmen sind am 2026-11-04 nach
 % parkplatz-vl14-graphen.tex ausgezogen, weil der Plan die Graphen in VL 14 führt.
 % (Dialogmuster: transcripts/vl08-vae-word2vec-2025 und vl09-representation-learning-2025).
+% Am 2026-12-03 nach VL 8 umgeschnitten: Die Rahmen 2 bis 4 hat Deck 8 am 02.12. gezeigt,
+% sie sind hier Wiederholung; dazu zwei Mitmachfragen und die Schlussfolie nach der
+% Konvention ab VL 8 (slides/README.md).
 \input{Einführung in Deep Learning 2026 header}
 
 % Fassung mit Dozentennotizen (zweiter Schirm): die nächste Zeile einkommentieren.
@@ -18,23 +21,37 @@
 \begin{frame}
   \titlepage
 
-  \note{\textbf{Ablauf, 90 Minuten.} Zwei Kapitel. Die Graphen sind am 2026-11-04 nach
-    VL 14 gerückt, direkt vor das Empfehlungssystem -- die knapp 26 Minuten, die sie hier
-    hatten, gehen an den VAE und an die Fragerunde:\\[2pt]
+  \note{\textbf{Ablauf, 90 Minuten.} Zwei Kapitel. Stand 2026-12-03, nach VL 8
+    umgeschnitten: Deck 8 hat die Rahmen 2 bis 4 am 02.12. in normalem Tempo gezeigt --
+    sie sind hier Wiederholung in vier statt zweiundzwanzig Minuten. Belegt ist das Tempo,
+    nicht das Verstehen: Wenn der Hörsaal beim Aufrufen leer guckt, hier Zeit nehmen und
+    sie vorn am Trick sparen. Zusammen mit den knapp
+    26 Minuten, die vor dem 2026-11-04 die Graphen hatten, hat \textbf{word2vec jetzt die
+    zweite Stunde}: Rahmen 10 bis 16, fünfzig Minuten statt zweiundvierzig.\\[2pt]
     \begin{tabular}{@{}rll@{}}
-      0--8   & Folie 2       & Rückblick Autoencoder, Löcher im latenten Raum\\
-      8--22  & Folien 3--5   & Rauschen dazu, der Reparametrisierungstrick\\
-      22--38 & Folien 6--8   & VAE-Training, KL-Term, Recap\\
-      38--48 & Folien 9--10  & word2vec: Ziel und Kernidee\\
-      48--60 & Folien 11--12 & CBOW und Skip-gram\\
-      60--72 & Folien 13--14 & Token statt Wörter, Dokumente vergleichen\\
-      72--80 & Folie 15      & Übungsblatt\\
-      80--90 & Reserve       & Fragen, und der KL-Term in Ruhe\\
+      0--4   & Rahmen 2--4   & Wiederholung aus VL 8: Löcher, Rauschen, drei Wolken\\
+      4--11  & Rahmen 5      & \emph{Mitmachfrage}: Gradient durch ein Sampling\\
+      11--22 & Rahmen 6      & der Reparametrisierungstrick, langsam\\
+      22--30 & Rahmen 7--8   & VAE-Training und der KL-Term, geschlossen\\
+      30--34 & Rahmen 9      & VAE im Bild -- und jetzt generieren\\
+      34--46 & Rahmen 10--11 & word2vec: Ziel und Kernidee\\
+      46--58 & Rahmen 12--13 & CBOW, Skip-gram, und wo die Vektoren stehen\\
+      58--70 & Rahmen 14--15 & Token statt Wörter, Dokumente vergleichen\\
+      70--78 & Rahmen 16     & \emph{Mitmachfrage}: was ist hier das Rauschen\\
+      78--84 & Rahmen 17     & Übungsblatt\\
+      84--90 & Rahmen 18     & Schlussfolie, Fragen\\
     \end{tabular}\\[4pt]
-    2025 gab es nach dem VAE eine siebenminütige Fragerunde -- die Zeit ist jetzt da,
-    der Reparametrisierungstrick braucht sie. Und beim KL-Term aufpassen: 2025 wurde in
-    der Sitzung begründet, Sigma \emph{explodiere}, im Skript steht die umgekehrte
-    Richtung (Sigma geht gegen null). Das Skript hat recht.}
+    Die zwei Mitmachfragen und die Schlussfolie sind die Konvention ab VL 8 (Konrad,
+    2026-12-02, \texttt{slides/README.md}); zwei, nicht drei, weil die Zeit word2vec
+    gehören soll. Die erste nimmt den Cliffhanger von VL 8 auf, die zweite prüft die
+    Brücke zwischen beiden Hälften. Beide Fragerahmen haben ein \texttt{\string\pause},
+    zählen im PDF also doppelt.
+    \textbf{Was am 02.12. nicht ankam:} die beiden VAE-Ausblicke (zwei Köpfe mit KL-Term,
+    Schema) liefen in den letzten 36 Sekunden mit durch. Rahmen 7 bis 9 sind also neu zu
+    halten, nicht als Wiederholung.
+    Und beim KL-Term aufpassen: 2025 wurde in der Sitzung begründet, Sigma
+    \emph{explodiere}, im Skript steht die umgekehrte Richtung (Sigma geht gegen null).
+    Das Skript hat recht.}
 \end{frame}
 
 \begin{frame}
@@ -44,11 +61,12 @@
     \includegraphics[width=0.62\textwidth]{vl08-latent-300points.png}
   \end{center}
 
-  \note{300 Datenpunkte im latenten Raum eines klassischen Autoencoders: Löcher und
-    Ausreißer.
-    Frage in den Raum: Was passiert, wenn ich an einer Stelle dekodiere, an der kein
-    Datenpunkt liegt? Antwort: Matsch. Genau das wollen wir reparieren -- wir hätten
-    gern einen Raum, in dem man \emph{überall} dekodieren kann.}
+  \note{\textbf{Wiederholung aus VL 8}, dort am 02.12. in normalem Tempo gezeigt. Nicht neu
+    erklären, nur aufrufen: 300 Datenpunkte im latenten Raum eines klassischen
+    Autoencoders, Löcher und Ausreißer. Was passiert, wenn man an einer Stelle ohne
+    Datenpunkt dekodiert? Matsch -- das war am 02.12. die Mitmachfrage, und die Antwort
+    kennen sie. Wir hätten gern einen Raum, in dem man \emph{überall} dekodieren kann.
+    Für alle drei Wiederholungsrahmen zusammen vier Minuten.}
 \end{frame}
 
 \begin{frame}
@@ -65,11 +83,11 @@
     \normalsize Der Decoder muss eine ganze \emph{Umgebung} auf $x$ abbilden.
   \end{center}
 
-  \note{Aus jedem Punkt wird eine Wolke. Der latente Raum wird glatt.
-    Sofort die Frage stellen, die kommen muss: \emph{Wie geht Backpropagation durch ein
-    Sampling?} Antwort: $\varepsilon$ hängt nicht von den Gewichten ab, ist im
-    Rückwärtsdurchlauf also eine Konstante -- ganz normale Kettenregel.
-    Das ist die Stelle, an der 2025 die meisten Fragen kamen.}
+  \note{Wiederholung: Aus jedem Punkt wird eine Wolke, der latente Raum wird glatt.
+    \textbf{Hier nicht auflösen.} Die Frage \emph{Wie geht Backpropagation durch ein
+    Sampling?} ist am 02.12. bewusst offen gelassen worden; sie wird im nächsten Rahmen
+    abgestimmt und erst danach beantwortet. 2025 kamen an dieser Stelle die meisten
+    Fragen -- deshalb steht sie diesmal als Mitmachfrage und nicht als Nebensatz.}
 \end{frame}
 
 \begin{frame}
@@ -82,7 +100,45 @@
   \note{Links klassisch: drei Punkte. Mitte: mit gleichem Rauschen $+\varepsilon$ --
     drei gleich große Wolken. Rechts: mit datenabhängigem $\sigma_x$ -- die Wolkengröße
     wird pro Datenpunkt gelernt.
-    Das dritte Bild ist der VAE.}
+    Das dritte Bild ist der VAE. Auch dieser Rahmen war am 02.12. dran; er ist der
+    Übergang, nicht der Stoff.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Gradient durch ein Sampling?}
+
+  \begin{mitmachfrage}
+    Der Encoder gibt $\mu_x$ und $\sigma_x$ aus. Wir ziehen
+    \texttt{y = torch.normal(mu, sigma)}, dekodieren, rechnen den Loss und rufen
+    \texttt{backward()} auf.\\[6pt]
+    Was passiert?
+    \optionen{Ein Fehler -- durch ein Sampling kann man nicht zurückrechnen}%
+             {Es läuft, und $\mu_x$, $\sigma_x$ lernen wie jeder andere Ausgang}%
+             {Es läuft, und die Gradienten an $\mu_x$ und $\sigma_x$ sind null}%
+             {Es läuft, und die Gradienten sind zufällig verrauscht}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort C. Es entsteht sogar ein Knoten im Graphen, der Rückwärtsdurchlauf läuft ohne
+  Fehler durch -- und liefert exakt null. Das Netz lernt nichts, und nichts sagt es Ihnen.
+
+  \note{\textbf{Die Frage, die am 02.12. offen geblieben ist}: Im Deck VL 8 steht sie
+    ausdrücklich als Cliffhanger, auf dem Rahmen „Die Idee: Rauschen im latenten Raum“.
+    Erst abstimmen lassen, dann auflösen -- der Trick kommt danach.
+    Jede falsche Antwort ist ein echter Denkfehler: \textbf{A} verlässt sich darauf, dass
+    die Bibliothek meldet, was mathematisch nicht geht; bei \texttt{torch.normal} meldet
+    sie nichts. \textbf{B} ist die \emph{fluency illusion} -- es läuft, also stimmt es.
+    \textbf{D} verwechselt „kein Gradient“ mit „verrauschter Gradient“: Rauschen tut der
+    Trick, hier kommt gar nichts an.
+    \textbf{Gemessen} (torch 2.14.1, vier Saaten): \texttt{torch.normal(mu, sigma)} hat ein
+    \texttt{grad\_fn} (\texttt{NormalBackward3}), \texttt{backward()} läuft, und
+    \texttt{mu.grad} wie \texttt{sigma.grad} sind null. Minimalversuch -- $\mu$ soll auf 3
+    laufen, 200 SGD-Schritte --: mit \texttt{torch.normal} endet $\mu$ bei $0{,}000$, mit
+    dem Trick bei $2{,}563$.
+    Zum Mitnehmen, drei Schreibweisen: \texttt{Normal(mu, sigma).sample()} wirft den
+    Graphen weg, \texttt{backward()} scheitert dann \emph{laut};
+    \texttt{torch.normal(mu, sigma)} scheitert \emph{still}; \texttt{.rsample()} macht den
+    Trick selbst und ist richtig.}
 \end{frame}
 
 \begin{frame}
@@ -99,7 +155,8 @@
     eine Konstante und $\sigma_x$ ein ganz normaler Ausgang des Encoders, durch den
     Gradienten fließen.
     Das ist die Stelle, an der der VAE steht und fällt -- langsam machen, notfalls an
-    der Tafel.}
+    der Tafel. Hier liegt das Zeitbudget der Sitzung, elf Minuten, und hier liegt auch der
+    Puffer: Die Abstimmung von eben hat gezeigt, wer glaubt, es gehe ohne.}
 \end{frame}
 
 \begin{frame}
@@ -256,6 +313,34 @@
 \end{frame}
 
 \begin{frame}
+  \frametitle{Noch einmal von vorn}
+
+  \begin{mitmachfrage}
+    word2vec ist ein Denoising-Autoencoder.\\[6pt]
+    Was ist hier das Rauschen?
+    \optionen{Ein $\varepsilon$, das auf die Wortvektoren addiert wird}%
+             {Ein Wort, das aus seinem Satz gelöscht wird}%
+             {Die Stopwords, die vor dem Training entfernt werden}%
+             {Die Tippfehler und seltenen Wörter im Korpus}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort B. Verrauscht wird der \emph{Satz}, nicht der Vektor: Ein Wort fehlt, und das
+  Netz soll es zurückholen. Dass es das kann, zwingt es zu Vektoren, in denen
+  Austauschbares nah beieinander liegt.
+
+  \note{Die letzte Frage der Sitzung, und sie prüft die Brücke zwischen den beiden
+    Hälften, nicht das Vokabular.
+    \textbf{A} ist der Denkfehler, zu dem die erste Stunde geradezu einlädt: Dort war
+    Rauschen genau ein addiertes $\varepsilon$ im latenten Raum. Hier sitzt es eine Ebene
+    höher, in den Daten. \textbf{C} verwechselt Vorverarbeitung mit Rauschen -- Stopwords
+    werden entfernt, nicht verrauscht. \textbf{D} ist das Rauschen, das Daten von sich aus
+    \emph{haben}, nicht das, welches man absichtlich hinzufügt.
+    Nach der Auflösung noch einmal auf den Rahmen „Wo sind die Wortvektoren?“ zeigen: Wenn
+    das Netz das fehlende Wort errät, ist $W$ fertig -- und $W$ \emph{ist} das Embedding.}
+\end{frame}
+
+\begin{frame}
   \frametitle{Übungsblatt}
 
   \begin{center}
@@ -270,6 +355,47 @@
   \note{Tipp: den KL-Term wirklich addieren (derselbe Fehler wie beim Sparse Autoencoder),
     \texttt{logvar} statt $\sigma$ ausgeben, und am Ende aus $\mathcal{N}(0,1)$ sampeln
     und dekodieren -- erst dann sieht man, ob der latente Raum lückenlos ist.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Danke für Ihre Aufmerksamkeit}
+  \framesubtitle{Fragen?}
+
+  \textbf{Weiterlesen} -- beides frei verfügbar:
+  \begin{itemize}\setlength{\itemsep}{3pt}\small
+  \item Prince, \emph{Understanding Deep Learning}, Kap. 17:
+    \href{https://udlbook.github.io/udlbook/}{\texttt{udlbook.github.io/udlbook}}
+  \item Mikolov u.a., \emph{Efficient Estimation of Word Representations}:
+    \href{https://arxiv.org/abs/1301.3781}{\texttt{arxiv.org/abs/1301.3781}}
+  \end{itemize}
+
+  \smallskip
+  \textbf{Weiterarbeiten} -- zu beiden Kapiteln dieser Sitzung:
+  \begin{itemize}\setlength{\itemsep}{3pt}\small
+  \item Kapitel im Skript:
+    \href{https://voelkel.pages.cs.uni-duesseldorf.de/eidl-skript/variational-autoencoder/}{\texttt{eidl-skript/variational-autoencoder}}
+    und \href{https://voelkel.pages.cs.uni-duesseldorf.de/eidl-skript/word2vec/}{\texttt{eidl-skript/word2vec}}
+  \item Selbsttest mit Rückmeldung:
+    \href{https://assess.konradvoelkel.com/eidl/variational-autoencoder/}%
+    {\texttt{assess.konradvoelkel.com/eidl/variational-autoencoder}} und
+    \href{https://assess.konradvoelkel.com/eidl/word2vec/}{\texttt{.../word2vec}}
+  \item Fragen zum Kapitel, öffentlich lesbar:
+    \href{https://hai.konradvoelkel.com/eidl/f/kapitel/variational-autoencoder/}%
+    {\texttt{hai.konradvoelkel.com/eidl/f/kapitel/}} \textrm{mit}
+    \href{https://hai.konradvoelkel.com/eidl/f/kapitel/variational-autoencoder/}%
+    {\texttt{variational-autoencoder}} \textrm{oder}
+    \href{https://hai.konradvoelkel.com/eidl/f/kapitel/word2vec/}{\texttt{word2vec}}
+  \item Alles andere: Rocket.Chat \texttt{\#eidl-2026}
+  \end{itemize}
+
+  \note{Die Schlussfolie bleibt stehen, solange Fragen kommen -- deshalb steht darauf, was
+    jemand nach der Sitzung braucht. Alle Adressen sind anklickbar.
+    Diese Sitzung deckt \emph{zwei} Kapitel ab, deshalb steht jede Adresse zweimal: Skript,
+    Assessment-Center und Forum kennen „variational-autoencoder“ und „word2vec“ getrennt.
+    Kurz einordnen: Das Assessment-Center stellt Multiple-Choice-Fragen zum Kapitel und
+    gibt Rückmeldung, die Antworten bleiben im Browser. Im Forum kann fragen, wer den
+    Kurscode aus ILIAS hat; mitlesen können alle. Rocket.Chat bleibt für alles, was nicht
+    zu einem Kapitel gehört.}
 \end{frame}
 
 \end{document}
