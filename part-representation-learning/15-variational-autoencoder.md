@@ -13,6 +13,12 @@ Reparametrisierungstrick und der ELBO, der im Loss neben der Rekonstruktion steh
 
 *Setzt voraus: das [Kapitel „Autoencoder“](14-autoencoder.md).*
 
+[Vorlesungsaufzeichnung VL 9: Variational Autoencoder](https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-9-vae-und-word2vec/2afb33d73856a302a8e00f07dc249a0f)
+
+:::{anywidget} ../widgets/mediathek.mjs
+{url: 'https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-9-vae-und-word2vec/2afb33d73856a302a8e00f07dc249a0f'}
+:::
+
 [Folien VL 9, S. 2–19](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl09.pdf#page=2)
 
 ## Vom Autoencoder zum VAE

@@ -11,6 +11,12 @@ das Wort vorkommt: Wörter mit ähnlichen Nachbarn landen nah beieinander. Diese
 erklärt Skip-gram und CBOW, trainiert Vektoren mit gensim und kommt von einzelnen
 Wörtern zu ganzen Dokumenten.
 
+[Vorlesungsaufzeichnung VL 9: word2vec (ab 46:25)](https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-9-vae-und-word2vec/2afb33d73856a302a8e00f07dc249a0f?t=2785)
+
+:::{anywidget} ../widgets/mediathek.mjs
+{url: 'https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-9-vae-und-word2vec/2afb33d73856a302a8e00f07dc249a0f?t=2785'}
+:::
+
 [Folien VL 9, S. 20–36](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl09.pdf#page=20)
 
 ## word2vec
