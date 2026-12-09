@@ -22,36 +22,94 @@
   \titlepage
 
   \note{\textbf{Ablauf, 90 Minuten.} Zwei Kapitel. Stand 2026-12-03, nach VL 8
-    umgeschnitten: Deck 8 hat die Rahmen 2 bis 4 am 02.12. in normalem Tempo gezeigt --
+    umgeschnitten: Deck 8 hat die Rahmen 2, 4 und 5 am 02.12. in normalem Tempo gezeigt --
     sie sind hier Wiederholung in vier statt zweiundzwanzig Minuten. Belegt ist das Tempo,
     nicht das Verstehen: Wenn der Hörsaal beim Aufrufen leer guckt, hier Zeit nehmen und
     sie vorn am Trick sparen. Zusammen mit den knapp
     26 Minuten, die vor dem 2026-11-04 die Graphen hatten, hat \textbf{word2vec jetzt die
-    zweite Stunde}: Rahmen 10 bis 16, fünfzig Minuten statt zweiundvierzig.\\[2pt]
+    zweite Stunde}: Rahmen 16 bis 26, fünfzig Minuten statt zweiundvierzig.\\[2pt]
     \begin{tabular}{@{}rll@{}}
-      0--4   & Rahmen 2--4   & Wiederholung aus VL 8: Löcher, Rauschen, drei Wolken\\
-      4--11  & Rahmen 5      & \emph{Mitmachfrage}: Gradient durch ein Sampling\\
-      11--22 & Rahmen 6      & der Reparametrisierungstrick, langsam\\
-      22--30 & Rahmen 7--8   & VAE-Training und der KL-Term, geschlossen\\
-      30--34 & Rahmen 9      & VAE im Bild -- und jetzt generieren\\
-      34--46 & Rahmen 10--11 & word2vec: Ziel und Kernidee\\
-      46--58 & Rahmen 12--13 & CBOW, Skip-gram, und wo die Vektoren stehen\\
-      58--70 & Rahmen 14--15 & Token statt Wörter, Dokumente vergleichen\\
-      70--78 & Rahmen 16     & \emph{Mitmachfrage}: was ist hier das Rauschen\\
-      78--84 & Rahmen 17     & Übungsblatt\\
-      84--90 & Rahmen 18     & Schlussfolie, Fragen\\
+      0--2   & Rahmen 2--3   & Wo wir stehen: das Autoencoder-Setup, das nackte Gerüst\\
+      2--6   & Rahmen 4--6   & Wiederholung aus VL 8: Löcher, Rauschen, drei Wolken\\
+      6--12  & Rahmen 7      & \emph{Mitmachfrage}: Gradient durch ein Sampling\\
+      12--20 & Rahmen 8      & der Reparametrisierungstrick, langsam\\
+      20--24 & Rahmen 9      & das Netz dreht das Rauschen selbst ab\\
+      24--30 & Rahmen 10--11 & VAE-Training und der KL-Term\\
+      30--34 & Rahmen 12--13 & der ELBO (Ausblick) und was der KL-Term erzwingt\\
+      34--38 & Rahmen 14     & VAE im Bild -- und jetzt generieren\\
+      38--40 & Rahmen 15     & Pause\\
+      40--48 & Rahmen 16--17 & word2vec: Ziel und Kernidee\\
+      48--58 & Rahmen 18--21 & CBOW, Skip-gram, und wo die Vektoren stehen\\
+      58--64 & Rahmen 22--24 & Code: Embedding, CBOW, gensim\\
+      64--72 & Rahmen 25--26 & Token statt Wörter, Dokumente vergleichen\\
+      72--80 & Rahmen 27     & \emph{Mitmachfrage}: was ist hier das Rauschen\\
+      80--84 & Rahmen 28     & Übungsblatt\\
+      84--90 & Rahmen 29     & Schlussfolie, Fragen\\
     \end{tabular}\\[4pt]
     Die zwei Mitmachfragen und die Schlussfolie sind die Konvention ab VL 8 (Konrad,
     2026-12-02, \texttt{slides/README.md}); zwei, nicht drei, weil die Zeit word2vec
     gehören soll. Die erste nimmt den Cliffhanger von VL 8 auf, die zweite prüft die
-    Brücke zwischen beiden Hälften. Beide Fragerahmen haben ein \texttt{\string\pause},
-    zählen im PDF also doppelt.
+    Brücke zwischen beiden Hälften. Rahmen 7 baut sich in drei Schritten auf (Frage, Optionen,
+    Antwort), Rahmen 8 in zweien (Frage, dann der Trick), Rahmen 27 in dreien; im PDF
+    zählen sie entsprechend mehrfach.
     \textbf{Was am 02.12. nicht ankam:} die beiden VAE-Ausblicke (zwei Köpfe mit KL-Term,
-    Schema) liefen in den letzten 36 Sekunden mit durch. Rahmen 7 bis 9 sind also neu zu
+    Schema) liefen in den letzten 36 Sekunden mit durch. Rahmen 9 bis 14 sind also neu zu
     halten, nicht als Wiederholung.
     Und beim KL-Term aufpassen: 2025 wurde in der Sitzung begründet, Sigma
     \emph{explodiere}, im Skript steht die umgekehrte Richtung (Sigma geht gegen null).
     Das Skript hat recht.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Wo wir stehen: der Autoencoder}
+
+  \begin{center}
+    \large Encoder $f$, Decoder $g$, Ziel: $g(f(x)) \approx x$
+  \end{center}
+
+  \bigskip
+
+  \begin{center}
+    \Large $L(x; f,g) = \frac1N \sum_i \| x_i - g(f(x_i))\|^2$
+  \end{center}
+
+  \begin{center}
+    \includegraphics[height=0.42\textheight]{vl06-autoencoder-schema.png}
+  \end{center}
+
+  \note{Dieselbe Folie wie in VL 8, als Einstieg: MSE zwischen Ein- und Ausgabe, die Label
+    sind die Eingaben selbst. Kurz halten -- sie stellt nur den Stand her, auf dem die
+    nächsten drei Rahmen aufbauen.}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Erinnerung: das nackte Gerüst}
+
+  \lstset{basicstyle=\ttfamily\footnotesize\fontsize{7}{8}\selectfont}
+  \begin{lstlisting}
+class Autoencoder(nn.Module):
+    def __init__(self, latent_dim=4):
+        super().__init__()
+        self.encoder = nn.Sequential(nn.Linear(28**2, 128), nn.SiLU(),
+                                     nn.Linear(128, 16),   nn.SiLU(),
+                                     nn.Linear(16, latent_dim), nn.Sigmoid())
+        self.decoder = nn.Sequential(nn.Linear(latent_dim, 16), nn.SiLU(),
+                                     nn.Linear(16, 128),   nn.SiLU(),
+                                     nn.Linear(128, 28**2), nn.Sigmoid())
+
+    def forward(self, x):
+        latent = self.encoder(x)
+        return latent, self.decoder(latent)
+
+for img, _ in loader:
+    latent, reconstructed = model(img)
+    loss = criterion(reconstructed, img)        # MSELoss gegen die Eingabe
+    optimizer.zero_grad(); loss.backward(); optimizer.step()
+  \end{lstlisting}
+
+  \note{Das Gerüst aus der Übung, ohne Denoising, ohne Sparsity, ohne zweiten Kopf.
+    Wichtig sind zwei Zeilen: \texttt{latent} ist der Vektor, um den es heute geht, und
+    der Loss vergleicht die Rekonstruktion mit der \emph{Eingabe}.}
 \end{frame}
 
 \begin{frame}
@@ -112,15 +170,15 @@
     \texttt{y = torch.normal(mu, sigma)}, dekodieren, rechnen den Loss und rufen
     \texttt{backward()} auf.\\[6pt]
     Was passiert?
-    \optionen{Ein Fehler -- durch ein Sampling kann man nicht zurückrechnen}%
+    \uncover<2->{\optionen{Ein Fehler -- durch ein Sampling kann man nicht zurückrechnen}%
              {Es läuft, und $\mu_x$, $\sigma_x$ lernen wie jeder andere Ausgang}%
              {Es läuft, und die Gradienten an $\mu_x$ und $\sigma_x$ sind null}%
-             {Es läuft, und die Gradienten sind zufällig verrauscht}
+             {Es läuft, und die Gradienten sind zufällig verrauscht}}
   \end{mitmachfrage}
-  \pause
+  \onslide<3->
   \vfill
   \antwort C. Es entsteht sogar ein Knoten im Graphen, der Rückwärtsdurchlauf läuft ohne
-  Fehler durch -- und liefert exakt null. Das Netz lernt nichts, und nichts sagt es Ihnen.
+  Fehler durch. Das Netz lernt nichts.
 
   \note{\textbf{Die Frage, die am 02.12. offen geblieben ist}: Im Deck VL 8 steht sie
     ausdrücklich als Cliffhanger, auf dem Rahmen „Die Idee: Rauschen im latenten Raum“.
@@ -145,9 +203,18 @@
   \frametitle{Der Reparametrisierungstrick}
 
   \begin{center}
-    \Large
-    Problem: $\varepsilon \sim \mathcal{N}(0, \sigma_x^2)$ -- $\sigma_x$ hängt an den Gewichten.\\[16pt]
-    \Huge $y = \mu_x + \sigma_x\,\varepsilon$, \quad $\varepsilon \sim \mathcal{N}(0,1)$
+    \large Abzuleiten nach $\mu_x$ und $\sigma_x$ ist\\[3pt]
+    \Large $y \sim \mathcal{N}(\mu_x, \sigma_x^2)$\\[3pt]
+    \large Wie?
+  \end{center}
+
+  \smallskip
+  \onslide<2->
+  \begin{center}
+    \large Trick: Schreibe\\[6pt]
+    \Large $y = \mu_x + \sigma_x\,\varepsilon$, \quad $\varepsilon \sim \mathcal{N}(0,1)$\\[6pt]
+    \large Dann ist auch $y \sim \mathcal{N}(\mu_x, \sigma_x^2)$, die Ableitung ist\\[6pt]
+    \Large $dy = d\mu_x + \varepsilon\, d\sigma_x$
   \end{center}
 
   \note{Aus einer Verteilung zu sampeln, deren \emph{Parameter} von den Gewichten
@@ -160,13 +227,36 @@
 \end{frame}
 
 \begin{frame}
+  \frametitle{Das Netz dreht das Rauschen selbst ab}
+
+  \begin{center}
+    Trainieren wir mit dem Trick, aber nur auf Rekonstruktion:\\[4pt]
+    \large $L = \operatorname{MSE}(x, \operatorname{dec}(y))$, \quad $y = \mu_x + \sigma_x\varepsilon$
+  \end{center}
+
+  \medskip
+  \begin{center}
+    Rauschen schadet dem MSE. Der Gradient hat zwei Wege, es loszuwerden:\\[4pt]
+    $\sigma_x$ klein machen \quad oder \quad $\mu_x$ groß machen.
+  \end{center}
+
+  \medskip
+  \begin{center}
+    So bringt der Sampling-Schritt nichts.
+  \end{center}
+\end{frame}
+
+\begin{frame}
   \frametitle{VAE-Training}
 
   \begin{center}
     \Large
-    Encoder liefert $2L$ Ausgänge: $\mu_x$ und $\sigma_x$\\[14pt]
-    $L_{\text{VAE}} = \operatorname{MSE}(x, \operatorname{dec}(y))
-      + D_{KL}\bigl(q(y\mid x)\,\|\,\mathcal{N}(0,1)\bigr)$
+    Encoder liefert zwei Ausgänge der Dimension $k$: $\mu_x$ und $\sigma_x$\\[10pt]
+    Sampling (mit Trick) liefert $y$ von Dimension $k$,\\[4pt]
+    den „latenten Vektor``, den wir dekodieren zu $\operatorname{dec}(y)$.\\[14pt]
+    $L_{\text{\only<2->{\textcolor{hhuorange}{VAE}}}}
+      = \operatorname{MSE}(x, \operatorname{dec}(y))
+      \uncover<2->{{}+ \textcolor{hhuorange}{D_{KL}\bigl(\mathcal{N}(\mu_x,\sigma_x^2)\,\|\,\mathcal{N}(0,1)\bigr)}}$
   \end{center}
 
   \note{Ohne KL-Term hat das Training zwei Ausreden: $\sigma_x \to 0$ lernen (dann ist es
@@ -180,16 +270,25 @@
 \end{frame}
 
 \begin{frame}
-  \frametitle{Der KL-Term, geschlossen}
+  \frametitle{Der KL-Term}
 
   \begin{center}
-    \Huge $D_{KL} = \tfrac12\bigl(\mu^2 + \sigma^2 - 1 - \ln\sigma^2\bigr)$
+    \large $q = \mathcal{N}(\mu,\sigma^2)$ ist die Verteilung aus dem Encoder,
+      $p = \mathcal{N}(0,1)$ die Zielverteilung.\\[8pt]
+    $D_{KL}(q\,\|\,p) = \mathbb{E}_q[\ln q - \ln p]$,\\[6pt]
+    mit $\mathbb{E}_q[\ln q] = -\tfrac12\ln(2\pi\sigma^2) - \tfrac12$ \quad und \quad
+    $\mathbb{E}_q[\ln p] = -\tfrac12\ln(2\pi) - \tfrac12(\mu^2+\sigma^2)$
   \end{center}
 
   \bigskip
   \begin{center}
-    \normalsize MSE $+$ KL ist, bis auf die Gewichtung der beiden Terme,\\
-    der negative ELBO aus Data Science.
+    \LARGE $D_{KL} = \tfrac12\bigl(\mu^2 + \sigma^2 - 1 - \ln\sigma^2\bigr)$
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \normalsize MSE $+\ D_{KL}$ ist, bis auf die Gewichtung der beiden Terme,\\
+    der negative ELBO.
   \end{center}
 
   \note{Für Normalverteilungen gibt es die geschlossene Form -- deshalb ist der Term
@@ -198,6 +297,51 @@
     jeden Punkt einem zu. Der VAE geht umgekehrt vor -- \emph{jeder} Datenpunkt bekommt
     seine eigene Normalverteilung, und der KL-Term sorgt dafür, dass alle zusammen
     ungefähr eine Standardnormalverteilung ergeben.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Woher der Loss kommt: der ELBO}
+
+  \vspace{-6mm}
+  \hfill\textcolor{gray}{\small Ausblick -- zum Nachlesen}\hspace{8mm}
+  \vspace{0mm}
+
+  \textbf{Das Ziel:} ein Generator. Ziehe $y \sim \mathcal{N}(0,1)$, schick es durch den
+  Decoder, und es soll ein Bild herauskommen, das aussieht wie die Trainingsbilder.
+  Das Generator-Modell ist also $\mathcal{N}(0,1)$ und der Decoder; der Encoder gehört nicht dazu.
+
+  \medskip
+  \textbf{Wie trainiert man das?} Maximum Likelihood. Die Gewichte sollen die
+  Trainingsbilder wahrscheinlich machen, also $\ln p(x)$ groß, mit
+  \begin{center}
+    $p(x) = \int p(x\mid y)\,p(y)\,dy$ \quad (die \emph{Evidenz}).
+  \end{center}
+
+  \medskip
+  \textbf{Das Problem:} Das Integral läuft über alle $y$ und ist nicht auszurechnen.
+  Also maximieren wir statt dessen eine untere Schranke, den \textbf{ELBO}
+  (evidence lower bound):
+  \begin{center}
+    \large $\ln p(x) \ge \mathbb{E}_q\bigl[\ln p(x\mid y)\bigr]
+      - D_{KL}\bigl(q(y\mid x)\,\|\,p(y)\bigr) = -(\operatorname{MSE} + D_{KL})$
+  \end{center}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Was der KL-Term erzwingt}
+
+  \begin{center}
+    \Large Wollen wir nicht $q(y) \sim \mathcal{N}(0,1)$ erreichen,\\[6pt]
+    statt $q(y\mid x) \sim \mathcal{N}(0,1)$ für alle $x$?
+  \end{center}
+
+  \bigskip
+  \onslide<2->
+  \begin{center}
+    \large $\mathbb{E}_x\bigl[D_{KL}(q(y\mid x)\,\|\,p)\bigr]
+      = I(x;y) + D_{KL}\bigl(q(y)\,\|\,p\bigr)$\\[10pt]
+    \normalsize (Hoffman und Johnson, „ELBO surgery``, 2016)
+  \end{center}
 \end{frame}
 
 \begin{frame}
@@ -215,6 +359,11 @@
 \end{frame}
 
 % ------------------------------------------------------------------ word2vec
+\begin{frame}[empty]
+  \centering
+  \includegraphics[height=7.5cm]{pause-loewe.jpg}
+\end{frame}
+
 \begin{frame}
   \frametitle{Dieselbe Idee für Text}
 
@@ -251,13 +400,27 @@
 \end{frame}
 
 \begin{frame}
+  \frametitle{CBOW: Kontext $\to$ Wort}
+
+  \centering
+  \includegraphics[width=0.76\textwidth]{vl08-cbow.png}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Skip-gram: Wort $\to$ Kontext}
+
+  \centering
+  \includegraphics[width=0.76\textwidth]{vl08-skipgram.png}
+\end{frame}
+
+\begin{frame}
   \frametitle{CBOW und Skip-gram}
 
   \begin{center}
     \includegraphics[width=0.72\textwidth]{vl08-cbow-skipgram.png}
   \end{center}
 
-  \note{Zwei Matrizen: $W$ (Encoder, $N \to K$) und $W'$ (Decoder, $K \to N$).
+  \note{Zwei Matrizen: $W_{\text{in}}$ (Encoder, $N \to K$) und $W_{\text{out}}$ (Decoder, $K \to N$).
     CBOW: aus $2S$ Kontextwörtern das mittlere vorhersagen. Skip-gram: umgekehrt.
     Loss ist jeweils NLL gegen den One-Hot-Vektor.}
 \end{frame}
@@ -266,19 +429,90 @@
   \frametitle{Wo sind die Wortvektoren?}
 
   \begin{center}
-    \Huge $e(w) = W w$
+    \Huge $e(w) = W_{\text{in}}\, w$
   \end{center}
 
   \bigskip
   \begin{center}
-    \normalsize Für einen One-Hot-Vektor $w$: einfach die passende \emph{Spalte} von $W$.
+    \normalsize Für einen One-Hot-Vektor $w$: einfach die passende \emph{Spalte} von $W_{\text{in}}$.
   \end{center}
 
-  \note{Das ist die Pointe: Die Matrix $W$ \emph{ist} das Embedding, die
+  \note{Das ist die Pointe: Die Matrix $W_{\text{in}}$ \emph{ist} das Embedding, die
     One-Hot-Multiplikation ist nur ein Lookup. Genau das macht \texttt{nn.Embedding}.
     Fertige Gewichte gibt es bei Gensim oder auf Hugging Face
     (\texttt{word2vec-google-news-300}: $N = 3$ Mio., $K = 300$).
     Klappt schlecht? fastText von Facebook ist Drop-in-Ersatz mit besserem Tokenizer.}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Code: das Embedding ist ein Lookup}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+emb = nn.Embedding(N, K)            # das ist W_in
+e = emb(torch.tensor([17]))         # Spalte 17, ohne One-Hot
+
+onehot = torch.zeros(1, N); onehot[0, 17] = 1
+torch.allclose(e, onehot @ emb.weight)   # True
+  \end{lstlisting}
+
+  \medskip
+  \begin{center}
+    \normalsize Dasselbe Ergebnis, nur ohne das Matrixprodukt über $N$ Nullen.\\
+    (PyTorch legt die Wortvektoren als \emph{Zeilen} ab, also $W_{\text{in}}^{\top}$.)
+  \end{center}
+
+  \note{Hier zusammenbringen, was die Folie davor behauptet hat: Die Matrix \emph{ist} das
+    Embedding. \texttt{nn.Embedding} ist kein eigener Layertyp im Sinne neuer Mathematik,
+    sondern genau dieses Nachschlagen -- und deshalb braucht niemand One-Hot-Vektoren im
+    Speicher.}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Code: CBOW in zehn Zeilen}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+class CBOW(nn.Module):
+    def __init__(self, N, K):
+        super().__init__()
+        self.ein = nn.Embedding(N, K)            # W_in
+        self.aus = nn.Linear(K, N, bias=False)   # W_out
+
+    def forward(self, kontext):                  # (B, 2S) Token-Indizes
+        h = self.ein(kontext).mean(dim=1)        # mitteln: (B, K)
+        return self.aus(h)                       # Logits: (B, N)
+
+loss = nn.CrossEntropyLoss()(modell(kontext), mitte)
+  \end{lstlisting}
+
+  \note{Der Softmax steckt wieder in \texttt{CrossEntropyLoss}, wie in VL 5 -- auf der
+    Architekturfolie steht er, im Code nicht. Skip-gram ist dieselbe Klasse mit vertauschten
+    Rollen: ein Index hinein, $2S$ Ziele im Loss.}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Code: word2vec selbst trainieren}
+
+  \lstset{basicstyle=\ttfamily\scriptsize}
+  \begin{lstlisting}
+from gensim.models import Word2Vec
+from gensim.models.word2vec import Text8Corpus
+
+korpus = Text8Corpus("text8.gz")      # 100 MB Wikipedia-Text
+modell = Word2Vec(korpus, vector_size=100, window=5, min_count=5, sg=0)
+wv = modell.wv                        # 71290 Woerter
+
+wv.most_similar("cat")                # dog, panda, goat
+wv.most_similar("paris")              # vienna, venice, munich
+wv.most_similar(positive=["king", "woman"], negative=["man"])
+                                      # queen (0.73), son (0.70), throne (0.68)
+  \end{lstlisting}
+
+  \note{Die Ausgaben sind ein echter Lauf auf text8, drei Epochen,
+    \texttt{vector\_size=100}. \texttt{sg=0} ist CBOW, \texttt{sg=1} wäre Skip-gram.
+    Die berühmte Analogie kommt also heraus, aber nicht so sauber, wie die Legende sagt:
+    \texttt{son} und \texttt{throne} liegen dicht dahinter.}
 \end{frame}
 
 \begin{frame}
@@ -316,14 +550,14 @@
   \frametitle{Noch einmal von vorn}
 
   \begin{mitmachfrage}
-    word2vec ist ein Denoising-Autoencoder.\\[6pt]
+    word2vec lässt sich als Denoising Autoencoder auffassen.\\[6pt]
     Was ist hier das Rauschen?
-    \optionen{Ein $\varepsilon$, das auf die Wortvektoren addiert wird}%
+    \uncover<2->{\optionen{Ein $\varepsilon$, das auf die Wortvektoren addiert wird}%
              {Ein Wort, das aus seinem Satz gelöscht wird}%
              {Die Stopwords, die vor dem Training entfernt werden}%
-             {Die Tippfehler und seltenen Wörter im Korpus}
+             {Die Tippfehler und seltenen Wörter im Korpus}}
   \end{mitmachfrage}
-  \pause
+  \onslide<3->
   \vfill
   \antwort B. Verrauscht wird der \emph{Satz}, nicht der Vektor: Ein Wort fehlt, und das
   Netz soll es zurückholen. Dass es das kann, zwingt es zu Vektoren, in denen
@@ -337,7 +571,7 @@
     werden entfernt, nicht verrauscht. \textbf{D} ist das Rauschen, das Daten von sich aus
     \emph{haben}, nicht das, welches man absichtlich hinzufügt.
     Nach der Auflösung noch einmal auf den Rahmen „Wo sind die Wortvektoren?“ zeigen: Wenn
-    das Netz das fehlende Wort errät, ist $W$ fertig -- und $W$ \emph{ist} das Embedding.}
+    das Netz das fehlende Wort errät, ist $W_{\text{in}}$ fertig -- und $W_{\text{in}}$ \emph{ist} das Embedding.}
 \end{frame}
 
 \begin{frame}

@@ -1048,18 +1048,56 @@ def vl08_word2vec():
             arrow(ax, (1.8, y), (3.6, 0))
             if y == ys[0]:
                 # Der Pfeil fällt nach rechts ab: Beschriftung rechts darüber, nicht auf ihn
-                ax.text(2.9 if left > 1 else 2.7, y / 2 + 0.25, "$W$", ha="left" if left > 1 else "center",
+                ax.text(2.9 if left > 1 else 2.7, y / 2 + 0.25, "$W_{\\mathrm{in}}$", ha="left" if left > 1 else "center",
                         va="bottom", fontsize=9, color=HHU_DARK)
         box(ax, (3.6, -0.4), 1.6, 0.8, "$\\mathbb{R}^K$", ec=HHU_ORANGE)
         ys2 = np.linspace(1.8, -1.8, right) if right > 1 else [0]
         for y in ys2:
             arrow(ax, (5.2, 0), (7.0, y))
             if y == ys2[0]:
-                ax.text(6.1, y / 2 + 0.25, "$W'$", ha="right" if right > 1 else "center",
+                ax.text(6.1, y / 2 + 0.25, "$W_{\\mathrm{out}}$", ha="right" if right > 1 else "center",
                         va="bottom", fontsize=9, color=HHU_DARK)
             box(ax, (7.0, y - 0.35), 2.2, 0.7, "Softmax $\\mathbb{R}^N$", fontsize=8)
         ax.set_title(t)
     save(fig, "vl08-cbow-skipgram")
+
+
+def _word2vec_panel(left, right):
+    """Eine Haelfte von `vl08_word2vec` allein, fuer den Erstkontakt in VL 9.
+
+    Gleiche Anordnung wie dort, aber ein Panel statt zweier, groessere Kaesten, groessere
+    Schrift und kein weisser Rand: Die Folie traegt den Titel, das Bild soll die Breite
+    ausnutzen.
+    """
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    fig.subplots_adjust(left=0, right=1, bottom=0, top=1)
+    ax.set_xlim(0.1, 9.6)
+    ax.set_ylim(-2.5, 2.5)
+    ax.axis("off")
+    ys = np.linspace(1.8, -1.8, left) if left > 1 else [0]
+    for y in ys:
+        box(ax, (0.2, y - 0.45), 2.0, 0.9, "one-hot\n$\\mathbb{R}^N$", fc=HHU_ICE, fontsize=13)
+        arrow(ax, (2.2, y), (3.7, 0))
+        if y == ys[0]:
+            ax.text(3.0 if left > 1 else 2.9, y / 2 + 0.3, "$W_{\\mathrm{in}}$", ha="left" if left > 1 else "center",
+                    va="bottom", fontsize=16, color=HHU_DARK)
+    box(ax, (3.7, -0.5), 1.6, 1.0, "$\\mathbb{R}^K$", ec=HHU_ORANGE, fontsize=15)
+    ys2 = np.linspace(1.8, -1.8, right) if right > 1 else [0]
+    for y in ys2:
+        arrow(ax, (5.3, 0), (6.8, y))
+        if y == ys2[0]:
+            ax.text(6.1, y / 2 + 0.3, "$W_{\\mathrm{out}}$", ha="right" if right > 1 else "center",
+                    va="bottom", fontsize=16, color=HHU_DARK)
+        box(ax, (6.8, y - 0.45), 2.6, 0.9, "Softmax $\\mathbb{R}^N$", fontsize=13)
+    return fig
+
+
+def vl08_cbow():
+    save(_word2vec_panel(4, 1), "vl08-cbow")
+
+
+def vl08_skipgram():
+    save(_word2vec_panel(1, 4), "vl08-skipgram")
 
 
 # ----------------------------------------------------------------------------

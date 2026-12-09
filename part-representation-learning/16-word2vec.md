@@ -11,6 +11,8 @@ das Wort vorkommt: Wörter mit ähnlichen Nachbarn landen nah beieinander. Diese
 erklärt Skip-gram und CBOW, trainiert Vektoren mit gensim und kommt von einzelnen
 Wörtern zu ganzen Dokumenten.
 
+[Folien VL 9, S. 20–36](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl09.pdf#page=20)
+
 ## word2vec
 
 ### Von der Anwendung her gedacht
@@ -33,17 +35,17 @@ Punkt 6 allein wäre ein gewöhnlicher Autoencoder auf One-Hot-Vektoren – und 
 
 Die Semantik eines Wortes ergibt sich durch seine Nutzung in Sätzen (*distributional hypothesis*). Beispiel: „Die [MASK] frisst ihr Futter am liebsten aus dem goldenen Napf“ kommt in Texten mit [MASK] = Katze und [MASK] = Hündin vor. Der Machine-Learning-Task, unsupervised: Gegeben Text, ersetze ein Wort durch [MASK] und lasse vorhersagen, was [MASK] ist – wie ein Denoising Autoencoder, bei dem das Rauschen im Löschen eines Wortes besteht.
 
-**CBOW** (Continuous Bag of Words). Hyperparameter ist die Fenstergröße $S$ (window size), z.B. $S = 2$. Eingabe: $2S + 1$ Token, die hintereinander im Text vorkommen, dabei das mittlere durch [MASK] ersetzt – also $2S$ One-Hot-Vektoren. Ausgabe: eine Wahrscheinlichkeitsverteilung auf allen $N$ Wörtern. Loss-Funktion: negative Log-Likelihood (NLL), d.h. Vergleich der ausgegebenen Verteilung mit dem One-Hot-Vektor für das Wort, welches sich hinter [MASK] verbirgt. Architektur: 1 Hidden Layer mit $K$ Neuronen, der „Encoder“ $W \in \mathbb{R}^{K \times N}$, angewendet auf alle $2S$ Kontextwörter und dann gemittelt (*averaging*), danach ein Layer „Decoder“ $W' \in \mathbb{R}^{N \times K}$ gefolgt von Softmax:
+**CBOW** (Continuous Bag of Words). Hyperparameter ist die Fenstergröße $S$ (window size), z.B. $S = 2$. Eingabe: $2S + 1$ Token, die hintereinander im Text vorkommen, dabei das mittlere durch [MASK] ersetzt – also $2S$ One-Hot-Vektoren. Ausgabe: eine Wahrscheinlichkeitsverteilung auf allen $N$ Wörtern. Loss-Funktion: negative Log-Likelihood (NLL), d.h. Vergleich der ausgegebenen Verteilung mit dem One-Hot-Vektor für das Wort, welches sich hinter [MASK] verbirgt. Architektur: 1 Hidden Layer mit $K$ Neuronen, der „Encoder“ $W_{\text{in}} \in \mathbb{R}^{K \times N}$, angewendet auf alle $2S$ Kontextwörter und dann gemittelt (*averaging*), danach ein Layer „Decoder“ $W_{\text{out}} \in \mathbb{R}^{N \times K}$ gefolgt von Softmax:
 
 $$
-P(w_{\text{mitte}} \mid \text{Kontext}) = \operatorname{sm}\Bigl( W' \cdot \frac{1}{2S} \sum_{j \in \text{Kontext}} W w_j \Bigr).
+P(w_{\text{mitte}} \mid \text{Kontext}) = \operatorname{sm}\Bigl( W_{\text{out}} \cdot \frac{1}{2S} \sum_{j \in \text{Kontext}} W_{\text{in}} w_j \Bigr).
 $$
 
 *In Worten:* Die Vektoren der Kontextwörter werden gemittelt, einmal linear abgebildet
 und per Softmax in eine Verteilung über das Vokabular verwandelt; trainiert wird darauf,
 dass das tatsächliche mittlere Wort dort viel Wahrscheinlichkeit bekommt.
 
-Die Wortvektoren sind die Spalten von $W$: $e(w) = W w$ ist für einen One-Hot-Vektor $w$ einfach die entsprechende Spalte.
+Die Wortvektoren sind die Spalten von $W_{\text{in}}$: $e(w) = W_{\text{in}} w$ ist für einen One-Hot-Vektor $w$ einfach die entsprechende Spalte.
 
 **Skip-gram**, die Alternative zu CBOW: Gegeben ein Token, sage den Kontext vorher. Eingabe: das mittlere Token als One-Hot-Vektor für eine Abfolge von $2S + 1$ Token. Ausgabe: eine Wahrscheinlichkeitsverteilung auf allen $N$ Token. Loss-Funktion: NLL, d.h. Vergleich der ausgegebenen Verteilung mit der Summe der One-Hot-Vektoren für alle $2S$ Kontexttoken. Architektur: 1 Hidden Linear Layer mit $K$ Neuronen (der „Encoder“), danach ein Layer „Decoder“ mit $N$ Neuronen gefolgt von Softmax. Skip-gram ist langsamer als CBOW, lernt dafür seltene Wörter besser – und ist damit die Wahl für *kleinere* Korpora, während CBOW auf sehr großen praktikabel bleibt. Mikolov schreibt es in der Anleitung zu word2vec knapp so: „architecture: skip-gram (slower, better for infrequent words) vs CBOW (fast)“ ([word2vec-Projektseite](https://web.archive.org/web/20161211192011/https://code.google.com/p/word2vec/) – die Seite bei Google Code gibt es nicht mehr, der Link führt auf den Schnappschuss im Internet Archive).
 
@@ -51,12 +53,12 @@ Die Wortvektoren sind die Spalten von $W$: $e(w) = W w$ ist für einen One-Hot-V
 :width: 90%
 :alt: Zwei Netzschemata nebeneinander: links laufen mehrere Eingaben auf eine Ausgabe zu, rechts eine Eingabe auf mehrere Ausgaben.
 
-CBOW und Skip-gram: dieselben zwei Matrizen $W$ (Encoder, $N \to K$) und $W'$ (Decoder, $K \to N$), einmal von mehreren Kontextwörtern auf ein Wort, einmal umgekehrt.
+CBOW und Skip-gram: dieselben zwei Matrizen $W_{\text{in}}$ (Encoder, $N \to K$) und $W_{\text{out}}$ (Decoder, $K \to N$), einmal von mehreren Kontextwörtern auf ein Wort, einmal umgekehrt.
 :::
 
 ### word2vec benutzen
 
-Verfügbare Gewichte $W$ gibt es mit Gensim (z.B. `wiki-english-20171001`) oder von Hugging Face (z.B. [word2vec-google-news-300](https://huggingface.co/fse/word2vec-google-news-300), $N = 3$ Millionen, $K = 300$). Klappt nicht gut? Drop-in-Ersatz für word2vec ist Facebooks **fastText**, welches hauptsächlich einen geeigneteren Tokenizer benutzt (Stichwort Subword-Tokenization) und dadurch auch mit unbekannten Wörtern umgehen kann.
+Verfügbare Gewichte $W_{\text{in}}$ gibt es mit Gensim (z.B. `wiki-english-20171001`) oder von Hugging Face (z.B. [word2vec-google-news-300](https://huggingface.co/fse/word2vec-google-news-300), $N = 3$ Millionen, $K = 300$). Klappt nicht gut? Drop-in-Ersatz für word2vec ist Facebooks **fastText**, welches hauptsächlich einen geeigneteren Tokenizer benutzt (Stichwort Subword-Tokenization) und dadurch auch mit unbekannten Wörtern umgehen kann.
 
 ### word2vec selbst trainieren (ein ganz knapper Überblick)
 
