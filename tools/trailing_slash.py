@@ -107,6 +107,18 @@ Gefunden im dritten SEO-Audit (§13) an dem einen solchen Link im ganzen Buch --
 `/gradientenabstieg/` verlinkt
 `/hintergrundwissen-analysis#zweite-ableitungen-die-hesse-matrix`, je einmal im Markup und
 in der Nutzlast, Quelle `part-lernen/08-gradientenabstieg.md`.
+
+`index.html` in der Adresse (2026-12-14)
+----------------------------------------
+
+`/index.html` liefert 200 und das richtige Dokument, der Router im Browser kennt aber nur
+`/`: Er hält `index.html` für einen Slug, findet dazu keine Daten und ersetzt die
+Startseite durch "Unexpected Error Occurred -- No result found for routeId "routes/$""
+(Google hat diese Adresse gefunden). `/<slug>/index.html` zeigt das Kapitel, meldet aber
+React #418. Jede Seite bekommt deshalb ein Skript in den Kopf, das die Endung per
+`history.replaceState` aus der Adresse nimmt, bevor das Bundle (ein Modul, also
+aufgeschoben) sie liest. Query und Fragment bleiben. Eine Weiterleitung ist es nicht --
+der Server antwortet weiter mit 200, den Canonical auf `/` setzt `publish_urls.py`.
 """
 
 from __future__ import annotations
@@ -121,6 +133,14 @@ NUTZLAST = "window.__remixContext = "
 # `href="` kann in der Nutzlast nicht vorkommen: JSON schreibt dort `href=\"`, mit
 # Backslash. Deshalb darf der Ausdruck ueber das ganze Dokument laufen.
 HREF = re.compile(r'(\bhref=")([^"]*)(")')
+
+MARKER_INDEX = "/*index-html*/"
+# Nur ueber http(s): Unter file:// ist `index.html` der Dateiname und muss bleiben.
+INDEX_SKRIPT = (
+    f"<script>{MARKER_INDEX}(function(){{var l=location,p=l.pathname;"
+    'if(/^https?:$/.test(l.protocol)&&/\\/index\\.html$/.test(p))'
+    'history.replaceState(history.state,"",p.slice(0,-10)+l.search+l.hash)})();</script>'
+)
 
 
 def seiten_slugs(root: pathlib.Path) -> set[str]:
@@ -248,6 +268,7 @@ def seite(f: pathlib.Path, base: str, slugs: set[str]) -> tuple[int, int, int]:
     doc, n_href = markup(doc, base, slugs)
     gelesen = lies_nutzlast(doc)
     n_link = n_fuss = 0
+    neu_skript = MARKER_INDEX not in doc
     if gelesen:
         obj, start, ende = gelesen
         n_link, n_fuss = felder(obj, slugs)
@@ -255,7 +276,11 @@ def seite(f: pathlib.Path, base: str, slugs: set[str]) -> tuple[int, int, int]:
             doc = doc[:start] + js_literal(obj) + doc[ende:]
     elif NUTZLAST in doc:
         sys.exit(f"FEHLER: {f} hat keine lesbare Hydrations-Nutzlast")
-    if n_href or n_link or n_fuss:
+    if neu_skript:
+        if "</head>" not in doc:
+            sys.exit(f"FEHLER: {f} hat kein </head>")
+        doc = doc.replace("</head>", INDEX_SKRIPT + "</head>", 1)
+    if neu_skript or n_href or n_link or n_fuss:
         f.write_text(doc, encoding="utf-8")
     return n_href, n_link, n_fuss
 
@@ -292,6 +317,8 @@ def pruefen(root: pathlib.Path, base: str, slugs: set[str]) -> None:
         sys.exit(f"FEHLER: keine Seite unter {root}")
     for f in seiten:
         doc = f.read_text(encoding="utf-8")
+        if MARKER_INDEX not in doc:
+            sys.exit(f"FEHLER: {f} hat kein Skript gegen `index.html` in der Adresse")
         for m in HREF.finditer(doc):
             ziel = m.group(2)
             if ziel.startswith(base + "/") and mit_schraegstrich(ziel[len(base) :], slugs):
