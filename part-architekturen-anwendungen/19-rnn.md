@@ -11,6 +11,14 @@ verborgenen Zustand mit, der alles Bisherige zusammenfasst. Bei langen Folgen
 verschwinden dabei die Gradienten; dagegen stehen Skip Connections und die gated RNNs,
 also LSTM und GRU, die hier auch in PyTorch vorkommen.
 
+[Vorlesungsaufzeichnung VL 10: RNNs](https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-10-rnns-und-transformer/a8b46b13dbe8e005f5be5b89b233f309)
+
+:::{anywidget} ../widgets/mediathek.mjs
+{url: 'https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-10-rnns-und-transformer/a8b46b13dbe8e005f5be5b89b233f309'}
+:::
+
+[Folien VL 10, S. 2–18](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl10.pdf#page=2)
+
 ## RNNs
 
 Input: ein linearer Strom von Daten, z.B. Text, Audio, Video oder andere Zeitreihen. Output: irgendeine vektorielle oder skalare Größe, z.B. die Vorhersage des nächsten Wortes. Idee: Zum Zeitpunkt $t$ nicht nur die neuen Daten $x_t$, sondern auch die Ergebnisse aus den Daten von $t - 1$ verwenden, um zum Ergebnis zu kommen. Ein rekurrentes Neuron hat einen **hidden state** $h_t$:

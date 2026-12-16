@@ -107,3 +107,13 @@ VL
 # **Warum getrennt?** Die Buchliste ist das Gedächtnis der Buchprüfung. Kippt man das
 weiterzuklicken  # Dozentennotiz VL 02, Transitions parallel zur Tafel
 Yarotsky
+Donaudampfschifffahrtsgesellschaft
+openai
+str
+tiktokenizer
+tokenizer
+vercel
+Elman
+Gers
+permutationsäquivariant
+Bewerter

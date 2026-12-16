@@ -12,6 +12,14 @@ Self-Attention aus Query, Key und Value aufgebaut, dazu Multi-Head Attention und
 Positionskodierung; danach, woher die Architektur kommt und wie man Übersetzungen
 überhaupt misst.
 
+[Vorlesungsaufzeichnung VL 10: Transformer (ab 38:01)](https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-10-rnns-und-transformer/a8b46b13dbe8e005f5be5b89b233f309?t=2281)
+
+:::{anywidget} ../widgets/mediathek.mjs
+{url: 'https://media.hhu.de/video/einfuehrung-in-deep-learning-202627-vl-10-rnns-und-transformer/a8b46b13dbe8e005f5be5b89b233f309?t=2281'}
+:::
+
+[Folien VL 10, S. 19–35](https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/folien/vl10.pdf#page=19)
+
 ## Transformer technisch
 
 Der Aufbau (Fig. 1 in „Attention is all you need“): ein **Encoder**-Stapel und ein **Decoder**-Stapel, beide aus identischen Blöcken mit Multi-Head Self-Attention, einem MLP, Residual Connections und Layer Normalization. Die Layer Normalization ist die Schwester der Batch Normalization aus dem [Kapitel „Autoencoder“](../part-representation-learning/14-autoencoder.md): Sie bringt jeden Token-Vektor für sich auf Mittelwert $0$ und Varianz $1$ – gemittelt über seine $d$ Komponenten statt über den Batch – und skaliert und verschiebt danach mit lernbaren Gewichten. Sie hängt deshalb nicht von der Batch-Größe ab und rechnet im Training und in der Inferenz gleich. Anstelle von Rekurrenz bekommt jedes Token eine **Positionskodierung** addiert. Der Kern ist die **Attention**:

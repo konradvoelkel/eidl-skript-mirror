@@ -1145,7 +1145,7 @@ def vl09_message_passing():
     save(fig, "vl09-message-passing")
 
 
-def vl09_rnn_unrolled():
+def vl09_rnn_unrolled(links_titel=True, name="vl09-rnn-unrolled"):
     fig, axs = plt.subplots(1, 2, figsize=(10, 3), gridspec_kw={"width_ratios": [1, 3]})
     ax = axs[0]
     ax.set_xlim(-1.5, 1.5)
@@ -1159,7 +1159,8 @@ def vl09_rnn_unrolled():
     ax.text(0.15, 1.3, "$y_t$", fontsize=9)
     ax.add_patch(FancyArrowPatch((0.45, 0.25), (0.45, -0.25), connectionstyle="arc3,rad=-1.6", arrowstyle="-|>", mutation_scale=12, color=HHU_ORANGE, lw=1.4))
     ax.text(1.1, 0, "$U$", color=HHU_ORANGE, va="center")
-    ax.set_title("gefaltet", fontsize=10)
+    if links_titel:
+        ax.set_title("gefaltet", fontsize=10)
     ax = axs[1]
     ax.set_xlim(-0.5, 8.5)
     ax.set_ylim(-1.8, 1.8)
@@ -1175,7 +1176,184 @@ def vl09_rnn_unrolled():
         if t < 3:
             arrow(ax, (x + 0.55, 0), (x + 1.45, 0), text="$U$", color=HHU_ORANGE)
     ax.set_title("entfaltet über die Zeit", fontsize=10)
-    save(fig, "vl09-rnn-unrolled")
+    save(fig, name)
+
+
+def vl10_rnn_unrolled_folie():
+    """Folienfassung ohne den Titel „gefaltet“ (Konrad, 2026-12-16); das Skript behält die Beschriftung."""
+    vl09_rnn_unrolled(links_titel=False, name="vl10-rnn-unrolled-folie")
+
+def vl10_lstm_zelle():
+    """Schaltbild einer LSTM-Zelle für die Folie „Gated RNNs“ (VL 10): Cell State oben, drei Gates unten."""
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    ax.set_xlim(-1.0, 10.2)
+    ax.set_ylim(-0.1, 6.0)
+    ax.axis("off")
+    yc, yb = 5.0, 1.0
+    # Cell state
+    for x0, x1 in ((0.0, 2.0 - 0.3), (2.0 + 0.3, 4.25 - 0.3), (4.25 + 0.3, 9.7)):
+        ax.plot([x0, x1 - 0.1 if x1 == 9.7 else x1], [yc, yc], color=HHU_RED, lw=2.6)
+    arrow(ax, (9.0, yc), (9.7, yc), color=HHU_RED)
+    ax.text(-0.15, yc, "$c_{t-1}$", ha="right", va="center", fontsize=11)
+    ax.text(9.85, yc, "$c_t$", ha="left", va="center", fontsize=11)
+    ax.text(0.2, yc + 0.3, "Cell State = Skip Connection", fontsize=10, color=HHU_RED, fontweight="bold")
+
+    def knoten(x, y, zeichen):
+        ax.add_patch(Circle((x, y), 0.3, fc="white", ec=HHU_DARK, lw=1.6, zorder=3))
+        ax.text(x, y, zeichen, ha="center", va="center", fontsize=10, zorder=4)
+
+    def kasten(x, y, text, farbe):
+        ax.add_patch(FancyBboxPatch((x - 0.45, y - 0.4), 0.9, 0.8, boxstyle="round,pad=0.02,rounding_size=0.1",
+                                    fc="white", ec=farbe, lw=2, zorder=3))
+        ax.text(x, y, text, ha="center", va="center", fontsize=10, color=farbe, zorder=4)
+
+    xf, xi, xg, xo = 2.0, 3.6, 4.9, 6.4
+    for x in (xf, xi, xg, xo):
+        ax.plot([x], [yb], "o", ms=4, color=HHU_DARK)
+        arrow(ax, (x, yb), (x, 1.8), color=HHU_DARK)
+    ax.plot([0.0, xo], [yb, yb], color=HHU_DARK, lw=1.4)
+    ax.text(-0.15, yb, "$h_{t-1}$", ha="right", va="center", fontsize=11)
+    arrow(ax, (0.7, 0.2), (0.7, yb - 0.02), color=HHU_DARK)
+    ax.text(0.85, 0.3, "$x_t$", fontsize=11, va="center")
+    kasten(xf, 2.2, "$\\sigma$", HHU_BLUE)
+    kasten(xi, 2.2, "$\\sigma$", HHU_BLUE)
+    kasten(xg, 2.2, "tanh", HHU_ORANGE)
+    kasten(xo, 2.2, "$\\sigma$", HHU_BLUE)
+    ax.text(xf + 0.12, 3.1, "$f_t$", color=HHU_BLUE, fontsize=11)
+    ax.text(xi - 0.1, 2.85, "$i_t$", color=HHU_BLUE, fontsize=11, ha="right")
+    ax.text(xg + 0.1, 3.1, "$\\tilde c_t$", color=HHU_ORANGE, fontsize=11)
+    ax.text(xo - 0.12, 2.85, "$o_t$", color=HHU_BLUE, fontsize=11, ha="right")
+    # Forget: Gate multipliziert den alten Cell State
+    knoten(xf, yc, "$\\times$")
+    ax.add_patch(FancyArrowPatch((xf, 2.6), (xf, yc - 0.32), arrowstyle="-|>", mutation_scale=14, color=HHU_BLUE, lw=1.4, zorder=2))
+    # Input: i_t mal c~_t, dann addiert
+    xm = 4.25
+    knoten(xm, 3.8, "$\\times$")
+    ax.plot([xi, xi], [2.6, 3.8], color=HHU_BLUE, lw=1.4)
+    arrow(ax, (xi, 3.8), (xm - 0.32, 3.8), color=HHU_BLUE)
+    ax.plot([xg, xg], [2.6, 3.8], color=HHU_ORANGE, lw=1.4)
+    arrow(ax, (xg, 3.8), (xm + 0.32, 3.8), color=HHU_ORANGE)
+    knoten(xm, yc, "$+$")
+    arrow(ax, (xm, 4.12), (xm, yc - 0.32), color=HHU_DARK)
+    # Output: o_t mal tanh(c_t)
+    xt = 7.6
+    ax.plot([xt], [yc], "o", ms=4, color=HHU_DARK)
+    kasten(xt, 4.15, "tanh", HHU_ORANGE)
+    arrow(ax, (xt, yc), (xt, 4.57), color=HHU_DARK)
+    knoten(xt, 3.2, "$\\times$")
+    arrow(ax, (xt, 3.73), (xt, 3.52), color=HHU_DARK)
+    ax.plot([xo, xo], [2.6, 3.2], color=HHU_BLUE, lw=1.4)
+    arrow(ax, (xo, 3.2), (xt - 0.32, 3.2), color=HHU_BLUE)
+    arrow(ax, (xt + 0.32, 3.2), (9.7, 3.2), color=HHU_DARK)
+    ax.text(9.85, 3.2, "$h_t$", ha="left", va="center", fontsize=11)
+    save(fig, "vl10-lstm-zelle")
+
+def vl10_gru_zelle():
+    """Schaltbild einer GRU-Zelle für die Folie „GRU“ (VL 10): der hidden state oben, zwei Gates unten."""
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    ax.set_xlim(-1.0, 10.2)
+    ax.set_ylim(-0.1, 6.3)
+    ax.axis("off")
+    yc, yb = 5.3, 1.0
+
+    def knoten(x, y, zeichen, fs=10):
+        ax.add_patch(Circle((x, y), 0.3, fc="white", ec=HHU_DARK, lw=1.6, zorder=3))
+        ax.text(x, y, zeichen, ha="center", va="center", fontsize=fs, zorder=4)
+
+    def kasten(x, y, text, farbe):
+        ax.add_patch(FancyBboxPatch((x - 0.45, y - 0.4), 0.9, 0.8, boxstyle="round,pad=0.02,rounding_size=0.1",
+                                    fc="white", ec=farbe, lw=2, zorder=3))
+        ax.text(x, y, text, ha="center", va="center", fontsize=10, color=farbe, zorder=4)
+
+    xr, xh, xz, xa, xp = 1.6, 3.6, 5.4, 7.0, 8.2
+    # hidden state oben
+    ax.plot([0.0, xa - 0.3], [yc, yc], color=HHU_RED, lw=2.6)
+    ax.plot([xa + 0.3, xp - 0.3], [yc, yc], color=HHU_RED, lw=2.6)
+    arrow(ax, (xp + 0.3, yc), (9.7, yc), color=HHU_RED)
+    ax.text(-0.15, yc, "$h_{t-1}$", ha="right", va="center", fontsize=11)
+    ax.text(9.85, yc, "$h_t$", ha="left", va="center", fontsize=11)
+    ax.text(0.2, yc + 0.3, "hidden state = Skip Connection", fontsize=10, color=HHU_RED, fontweight="bold")
+    knoten(xa, yc, "$\\times$")
+    knoten(xp, yc, "$+$")
+    # Bus unten
+    ax.plot([0.0, xz], [yb, yb], color=HHU_DARK, lw=1.4)
+    ax.text(-0.15, yb, "$h_{t-1}$", ha="right", va="center", fontsize=11)
+    arrow(ax, (0.7, 0.2), (0.7, yb - 0.02), color=HHU_DARK)
+    ax.text(0.85, 0.3, "$x_t$", fontsize=11, va="center")
+    for x, y in ((xr, 1.8), (xh, 3.0), (xz, 1.8)):
+        ax.plot([x], [yb], "o", ms=4, color=HHU_DARK)
+        arrow(ax, (x, yb), (x, y - 0.42), color=HHU_DARK)
+    kasten(xr, 1.8, "$\\sigma$", HHU_BLUE)
+    kasten(xh, 3.0, "tanh", HHU_ORANGE)
+    kasten(xz, 1.8, "$\\sigma$", HHU_BLUE)
+    ax.text(xr + 0.12, 2.3, "$r_t$", color=HHU_BLUE, fontsize=11)
+    ax.text(xz - 0.12, 2.3, "$z_t$", color=HHU_BLUE, fontsize=11, ha="right")
+    ax.text(xh - 0.12, 3.55, "$\\tilde h_t$", color=HHU_ORANGE, fontsize=11, ha="right")
+    # Reset: r_t mal altem Zustand, dann in den Kandidaten
+    knoten(xr, 3.0, "$\\times$")
+    ax.add_patch(FancyArrowPatch((xr, 2.2), (xr, 3.0 - 0.32), arrowstyle="-|>", mutation_scale=14, color=HHU_BLUE, lw=1.4, zorder=2))
+    ax.plot([0.8], [yc], "o", ms=4, color=HHU_DARK)
+    ax.plot([0.8, 0.8], [yc, 3.0], color=HHU_DARK, lw=1.4)
+    arrow(ax, (0.8, 3.0), (xr - 0.32, 3.0), color=HHU_DARK)
+    arrow(ax, (xr + 0.32, 3.0), (xh - 0.47, 3.0), color=HHU_DARK)
+    # Update: z_t mischt Kandidat und alten Zustand
+    xm = xz
+    knoten(xm, 3.8, "$\\times$")
+    ax.plot([xh, xh], [3.4, 3.8], color=HHU_ORANGE, lw=1.4)
+    arrow(ax, (xh, 3.8), (xm - 0.32, 3.8), color=HHU_ORANGE)
+    ax.add_patch(FancyArrowPatch((xz, 2.2), (xz, 3.8 - 0.32), arrowstyle="-|>", mutation_scale=14, color=HHU_BLUE, lw=1.4, zorder=2))
+    ax.plot([xz], [3.0], "o", ms=4, color=HHU_BLUE)
+    ax.plot([xz, xa], [3.0, 3.0], color=HHU_BLUE, lw=1.4)
+    arrow(ax, (xa, 3.0), (xa, 4.05), color=HHU_BLUE)
+    knoten(xa, 4.35, "$1-$", fs=8)
+    arrow(ax, (xa, 4.65), (xa, yc - 0.32), color=HHU_DARK)
+    ax.plot([xm + 0.32, xp], [3.8, 3.8], color=HHU_DARK, lw=1.4)
+    arrow(ax, (xp, 3.8), (xp, yc - 0.32), color=HHU_DARK)
+    save(fig, "vl10-gru-zelle")
+
+def vl10_transformer_block():
+    """Ein Transformer-Block (Encoder-Schicht) für die Folie „Ein Transformer-Block“ (VL 10), nach Vaswani et al. 2017, Abb. 1."""
+    fig, ax = plt.subplots(figsize=(5.6, 5.4))
+    ax.set_xlim(-2.6, 4.2)
+    ax.set_ylim(-0.4, 9.6)
+    ax.axis("off")
+    xm = 1.0
+
+    def kasten(y, text, farbe, h=0.9, w=3.2, fs=11):
+        ax.add_patch(FancyBboxPatch((xm - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                    fc="white", ec=farbe, lw=2, zorder=3))
+        ax.text(xm, y, text, ha="center", va="center", fontsize=fs, color=farbe, zorder=4)
+
+    def addnorm(y):
+        kasten(y, "Add & Norm", HHU_DARK, h=0.7, w=2.2, fs=10)
+
+    ax.text(xm, 0.0, "Token-Vektoren + Positionskodierung", ha="center", va="center", fontsize=10, color=HHU_DARK)
+    arrow(ax, (xm, 0.3), (xm, 1.2), color=HHU_DARK)
+    kasten(1.7, "Multi-Head\nSelf-Attention", HHU_BLUE, h=1.0)
+    arrow(ax, (xm, 2.2), (xm, 3.05), color=HHU_DARK)
+    addnorm(3.4)
+    arrow(ax, (xm, 3.75), (xm, 4.65), color=HHU_DARK)
+    kasten(5.1, "MLP", HHU_GREEN)
+    arrow(ax, (xm, 5.55), (xm, 6.45), color=HHU_DARK)
+    addnorm(6.8)
+    arrow(ax, (xm, 7.15), (xm, 8.0), color=HHU_DARK)
+    ax.text(xm, 8.3, "Ausgabe: ein Vektor je Token", ha="center", va="center", fontsize=10, color=HHU_DARK)
+    # Skip Connections (rot): um Attention und um MLP herum
+    for y0, y1 in ((0.75, 3.4), (4.2, 6.8)):
+        ax.plot([xm, xm + 2.2], [y0, y0], color=HHU_RED, lw=2.6)
+        ax.plot([xm + 2.2, xm + 2.2], [y0, y1], color=HHU_RED, lw=2.6)
+        arrow(ax, (xm + 2.2, y1), (xm + 1.12, y1), color=HHU_RED)
+    ax.plot([xm], [0.75], "o", ms=4, color=HHU_RED)
+    ax.plot([xm], [4.2], "o", ms=4, color=HHU_RED)
+    ax.text(xm + 2.4, 2.1, "Skip\nConnection", color=HHU_RED, fontsize=10, fontweight="bold", va="center")
+    ax.text(xm + 2.4, 5.5, "Skip\nConnection", color=HHU_RED, fontsize=10, fontweight="bold", va="center")
+    # Stapel
+    ax.annotate("", xy=(-1.0, 7.4), xytext=(-1.0, 0.4), arrowprops=dict(arrowstyle="-", lw=1.4, color=HHU_DARK))
+    ax.text(-1.15, 3.9, "$N\\times$", fontsize=13, ha="right", va="center", color=HHU_DARK)
+    save(fig, "vl10-transformer-block")
+
+
+
 
 
 # ----------------------------------------------------------------------------

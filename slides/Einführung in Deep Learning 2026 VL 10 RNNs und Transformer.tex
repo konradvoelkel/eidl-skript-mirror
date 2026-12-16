@@ -21,18 +21,65 @@
     VL 10 (22 Min.) plus 7 Min. am Ende von VL 9 -- dieses Jahr gehört ihm die halbe
     Sitzung:\\[2pt]
     \begin{tabular}{@{}rll@{}}
-      0--6   & Folie 2       & Sequenzen: was ist neu?\\
-      6--18  & Folien 3--4   & RNN, entfaltet, backpropagation through time\\
-      18--26 & Folien 5--6   & Verschwindende Gradienten, Skip Connections\\
-      26--38 & Folien 7--9   & GRU und LSTM, Code\\
-      38--46 & Folie 10      & BLEU: wie misst man Übersetzung?\\
-      46--60 & Folien 11--13 & \textbf{Attention}, Positionskodierung\\
-      60--72 & Folien 14--15 & GPT, BPE\\
-      72--84 & Folien 16--17 & BERT, ViT\\
-      84--90 & Folie 18      & Letzte Sitzung vor Weihnachten, Übungsblatt\\
+      0--6   & Rahmen 2      & \textbf{Mitmachfrage}: die offene Frage aus VL 9\\
+      6--16  & Rahmen 3--7   & Sequenzen, Gedächtnis, RNN, entfaltet\\
+      16--26 & Rahmen 8--12  & Wie lange erinnert sich das Netz? Skip Connections, GRU, LSTM, LSTM praktisch\\
+      26--32 & Rahmen 13--15 & Geschichte, Übersetzung (BLEU), 2017: Attention is all you need\\
+      32--42 & Rahmen 16--19 & Transformer-Block, Encoder und Decoder, Transformer praktisch, \textbf{Kein Zustand, alles gleichzeitig}\\
+      42--52 & Rahmen 20--21 & \textbf{Mitmachfrage} Reihenfolge, Positionskodierung\\
+      52--66 & Rahmen 22--24 & \textbf{Mitmachfrage} Label, GPT, Code als Übersetzung\\
+      66--76 & Rahmen 25--27 & BPE (Algorithmus, von Hand) und was der Tokenizer mit dem Modell macht\\
+      76--90 & Rahmen 28--29 & Winterpause und Übungsblatt, Schlussfolie\\
     \end{tabular}\\[4pt]
+    Rahmen 2 \emph{muss} die Sitzung eröffnen: In VL 9 kamen die Antwort auf die zweite
+    Mitmachfrage, das Übungsblatt und die Schlussfolie nicht mehr dran (die Sitzung endete
+    bei Seite 32 von 36).
     \textbf{Letzte Sitzung vor der Winterpause} -- das Übungsblatt hat bis 13.01. Zeit,
     das ausdrücklich ansagen.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Zum Aufwärmen: die Frage von letzter Woche}
+
+  \begin{mitmachfrage}
+    word2vec lässt sich als Denoising Autoencoder auffassen.\\[6pt]
+    Was ist hier das Rauschen?
+    \optionen{Ein $\varepsilon$, das auf die Wortvektoren addiert wird}%
+             {Ein Wort, das aus seinem Satz gelöscht wird}%
+             {Die Stopwords, die vor dem Training entfernt werden}%
+             {Die Tippfehler und seltenen Wörter im Korpus}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort B. Verrauscht wird der \emph{Satz}, nicht der Vektor: Ein Wort fehlt, und das
+  Netz soll es zurückholen. Dass es das kann, zwingt es zu Vektoren, in denen
+  Austauschbares nah beieinander liegt.
+
+  \note{Das ist die Frage vom Ende von VL 9, die dort nicht mehr beantwortet wurde. Erst
+    abstimmen lassen, dann auflösen.
+    \textbf{A} ist der Denkfehler, zu dem die erste Hälfte von VL 9 einlädt: Dort war
+    Rauschen genau ein addiertes $\varepsilon$ im latenten Raum. Hier sitzt es eine Ebene
+    höher, in den Daten. \textbf{C} verwechselt Vorverarbeitung mit Rauschen -- Stopwords
+    werden entfernt, nicht verrauscht. \textbf{D} ist das Rauschen, das Daten von sich aus
+    \emph{haben}, nicht das, welches man absichtlich hinzufügt.
+    Danach der Bogen für heute: Wörter werden zu Vektoren (letzte Woche); heute lesen wir
+    \emph{Folgen} von Vektoren.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Ein Satz, ein MLP}
+
+  \begin{center}
+    \Large
+    Wie stecken Sie einen Satz\\
+    \emph{variabler Länge} in ein MLP?
+  \end{center}
+
+  \note{Offene Frage, ohne Folie zur Antwort. Antworten sammeln (Padding auf feste Länge,
+    Mittelwert der Wortvektoren, alle Vektoren hintereinanderhängen, …) und jede kurz
+    auf ihren Preis abklopfen: Padding verschwendet Platz und kennt keine längeren Sätze,
+    der Mittelwert wirft die Reihenfolge weg -- „Katze isst Maus“ aus der letzten Woche.
+    Die nächste Folie sagt, was dahintersteckt.}
 \end{frame}
 
 \begin{frame}
@@ -49,9 +96,35 @@
     \normalsize Ein MLP sieht immer nur einen Vektor fester Länge.
   \end{center}
 
-  \note{Frage in den Raum: Wie würden Sie einen Satz variabler Länge in ein MLP stecken?
-    Antworten sammeln (padding, Mittelwert, …) und dann zeigen, dass die Reihenfolge dabei
-    verloren geht -- „Katze isst Maus“ aus der letzten Woche.}
+  \pause
+  \medskip
+  \begin{center}
+    \small
+    \begin{tabular}{@{}ll@{}}
+      Auf feste Länge auffüllen & verschwendet Platz, längere Sätze passen nicht\\[2pt]
+      Wortvektoren mitteln & Reihenfolge weg: „Katze isst Maus“ $=$ „Maus isst Katze“\\[2pt]
+      Alle Vektoren hintereinanderhängen & die Länge muss trotzdem feststehen
+    \end{tabular}
+  \end{center}
+
+  \note{Das ist die Antwort auf die Frage von eben: Jeder Ausweg, der einen Vektor fester
+    Länge erzwingt, verliert entweder Länge oder Reihenfolge. Wir brauchen ein Netz, das
+    die Folge \emph{liest}.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Wie gibt man einem Netz ein Gedächtnis?}
+
+  \begin{center}
+    \Large
+    Wort für Wort lesen --\\[10pt]
+    und beim vierten Wort noch wissen,\\
+    was in den ersten dreien stand.
+  \end{center}
+
+  \note{Offene Frage; die Antwort ist die nächste Folie. Wer nicht weiterkommt: Was nimmt
+    ein Mensch mit, wenn er einen Satz liest? Eine Zusammenfassung des Bisherigen -- und
+    genau die wird dem Netz als zusätzliche Eingabe mitgegeben.}
 \end{frame}
 
 \begin{frame}
@@ -64,7 +137,7 @@
 
   \bigskip
   \begin{center}
-    \normalsize Der Zustand von gestern geht in die Rechnung von heute ein.
+    \normalsize $h_t$ heißt \textbf{hidden state}: Der Zustand von gestern geht in die Rechnung von heute ein.
   \end{center}
 
   \note{Drei Matrizen: $W$ für die neue Eingabe, $U$ für den alten Zustand, $V$ für die
@@ -78,7 +151,7 @@
   \frametitle{Entfaltet ist es ein tiefes Netz}
 
   \begin{center}
-    \includegraphics[width=0.78\textwidth]{vl09-rnn-unrolled.png}
+    \includegraphics[width=0.78\textwidth]{vl10-rnn-unrolled-folie.png}
   \end{center}
 
   \note{Über $T$ Zeitschritte entfaltet: ein Netz mit $T$ Schichten, die sich alle
@@ -86,6 +159,38 @@
     das heißt backpropagation through time.
     Und damit auch das bekannte Problem: Gradienten über viele Zeitschritte werden
     exponentiell klein oder groß.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Wie lange erinnert sich das Netz?}
+
+  \begin{center}
+    $h_t = \tanh(x_t + u\,h_{t-1})$, \quad $h_0 = 0$, \quad Eingabe $x = (1, 0, 0, \dots)$
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \Large Wie groß ist $h_3$ für $u = 0{,}5$?
+  \end{center}
+
+  \pause
+  \bigskip
+  \begin{center}
+    \begin{tabular}{@{}rccc@{}}
+      & $h_1$ & $h_2$ & $h_3$\\
+      $u = 0{,}1$ & 0,76 & 0,08 & 0,01\\
+      $u = 0{,}5$ & 0,76 & 0,36 & 0,18\\
+      $u = 0{,}9$ & 0,76 & 0,60 & 0,49
+    \end{tabular}
+  \end{center}
+
+  \note{Das ist die Übung aus dem Kapitel; erst eine Minute rechnen lassen ($h_1 = \tanh 1
+    \approx 0{,}76$, danach ist die Eingabe null und es bleibt eine Multiplikation mit $u$ je
+    Schritt, im Kopf zu schätzen), dann die Tabelle.
+    Die Eins vom Anfang wird mit jedem Schritt mit etwa $u$ multipliziert -- das ist ein
+    exponentieller Abfall, und derselbe Faktor taucht beim Rückwärtsrechnen im Gradienten
+    auf: backpropagation through time. Bei $u < 1$ verschwindet er, bei $u > 1$ explodiert
+    er. Das ist das Problem, das die nächsten beiden Folien lösen.}
 \end{frame}
 
 \begin{frame}
@@ -97,8 +202,11 @@
 
   \bigskip
   \begin{center}
-    \normalsize Jede Schicht ist nah an „nichts ändern“ --\\
-    und der Gradient hat einen Weg \emph{an} der Schicht vorbei.
+    \normalsize $x^{(m)}$ ist die Ausgabe der $m$-ten Schicht (und Eingabe der nächsten);\\
+    $\operatorname{res}$ ist das, was diese Schicht selbst berechnet.\\[8pt]
+    Jede Schicht ist nah an „nichts ändern“ --\\
+    und der Gradient hat einen Weg an der Schicht vorbei.\\[8pt]
+    Dieselbe Form steckt im LSTM (Cell State) und in jedem Transformer-Block.
   \end{center}
 
   \note{Auch Residual Connections genannt. Die Idee ist so einfach wie wirkungsvoll und
@@ -108,20 +216,55 @@
 \end{frame}
 
 \begin{frame}
-  \frametitle{Gated RNNs}
+  \frametitle{Gated RNNs: GRU}
 
   \begin{center}
-    \Large
-    \textbf{GRU}: Reset Gate, Update Gate\\[14pt]
-    \textbf{LSTM}: hidden state $h_t$ \emph{und} cell state $c_t$,\\
-    drei Gates: forget, input, output
+    \normalsize
+    Ein \textcolor[HTML]{006AB3}{\textbf{Gate}} ist ein stufenloser Schalter: Werte in $(0,1)$, elementweise multipliziert.
   \end{center}
 
-  \note{Die Gates sind Sigmoide mit Werten in $(0,1)$, die elementweise multiplizieren --
+  \begin{center}
+    \includegraphics[height=0.33\textheight]{vl10-gru-zelle.png}
+  \end{center}
+
+  \begin{center}
+    \footnotesize
+    {\color[HTML]{006AB3}Reset Gate}: wie viel vom alten Zustand in den Kandidaten eingeht\\
+    {\color[HTML]{006AB3}Update Gate}: wie stark der Zustand zum Kandidaten hin wechselt\\
+    {\color[HTML]{EE7F00}\textbf{Kandidat}} (tanh): der neue Inhalt, Werte in $(-1,1)$\\
+    {\color[HTML]{BE0A26}\textbf{Skip Connection}}: der alte Zustand läuft oben an der Rechnung vorbei
+  \end{center}
+
+  \note{Zuerst die GRU, weil sie einfacher ist: kein cell state, nur der hidden state,
+    und zwei Gates. Blau sind im Bild immer die Gates, orange der Kandidat (tanh-Schicht: der Vorschlag für den neuen Inhalt, den die Gates ein- oder ausblenden), rot die Skip Connection: der Zustand läuft oben durch, die Gates entscheiden nur, wie viel davon überschrieben wird.
+    Die Gates sind Sigmoide mit Werten in $(0,1)$, die elementweise multiplizieren --
     also genau die stetigen Bitmasken aus VL 7. Diesen Rückbezug machen, dann ist das
     nichts Neues mehr.
-    Der cell state wird nur durch Addition und elementweise Multiplikation verändert:
-    eine Skip Connection durch die Zeit.
+    Schaltbilder gibt es auch auf Wikipedia (CC-BY-SA), im Skript verlinkt.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Gated RNNs: LSTM}
+
+  \begin{center}
+    \normalsize
+    hidden state $h_t$ \emph{und} cell state $c_t$; drei \textcolor[HTML]{006AB3}{\textbf{Gate}}s:\\
+    {\color[HTML]{006AB3}forget} (was vergessen wird), {\color[HTML]{006AB3}input} (was hineinkommt), {\color[HTML]{006AB3}output} (was sichtbar wird)
+  \end{center}
+
+  \begin{center}
+    \includegraphics[height=0.32\textheight]{vl10-lstm-zelle.png}
+  \end{center}
+
+  \begin{center}
+    \large $c_t = f_t \odot c_{t-1} + i_t \odot \tilde c_t$\\[2pt]
+    \footnotesize Mit $f_t \approx 1$ fließt $c_{t-1}$ -- und sein Gradient -- fast unverändert weiter.\\
+    \footnotesize {\color[HTML]{EE7F00}\textbf{Kandidat}} $\tilde c_t$ (tanh): neuer Inhalt, den das input Gate hineinlässt
+  \end{center}
+
+  \note{Der cell state wird nur durch Addition und elementweise Multiplikation
+    verändert: eine Skip Connection durch die Zeit (im Bild rot). Der zweite tanh-Kasten rechts staucht $c_t$ vor dem output Gate wieder nach $(-1,1)$. Die Gates sind dieselben
+    $\sigma$-Schalter wie bei der GRU, wieder blau.
     Schaltbilder gibt es auf Wikipedia (CC-BY-SA), im Skript verlinkt.}
 \end{frame}
 
@@ -148,34 +291,57 @@ class MyModel(nn.Module):
 \end{frame}
 
 \begin{frame}
-  \frametitle{Geschichte in einer Zeile}
+  \frametitle{Geschichte}
 
+  \begin{itemize}\setlength{\itemsep}{6pt}
+    \item \textbf{1986} Jordan-Netz, das erste RNN
+    \item \textbf{1997} LSTM
+    \item \textbf{2014} GRU
+    \item \textbf{2017} Transformer
+  \end{itemize}
+
+  \vfill
   \begin{center}
-    \Large
-    1982 Hopfield \; 1985 Boltzmann \; 1997 LSTM\\[10pt]
-    2014 GRU \; 2017 Transformer
+    \small Bill Gates (2018), als OpenAI mit LSTMs Dota 2 gewann:\\
+    „a huge milestone in advancing artificial intelligence“
   \end{center}
 
-  \note{Bill Gates 2018: „huge milestone in advancing artificial intelligence“ -- weil
+  \note{\textbf{1986 Jordan-Netz} (Michael Jordan, Technical Report \emph{Serial order}):
+    das erste rekurrente Netz in dem Sinn, wie wir es heute meinen -- die Ausgabe wird als
+    zusätzliche Eingabe zurückgeführt, also ein Gedächtnis für Sequenzen. 1990 folgte das
+    Elman-Netz (\emph{Finding structure in time}), das den \emph{hidden state} zurückführt,
+    so wie auf Folie 6. Nicht verwechseln mit Hopfield-Netzen (1982) und
+    Boltzmann-Maschinen (1985): Das sind ebenfalls Netze mit Rückkopplung, aber Energie-Modelle,
+    die in einen Zustand \emph{konvergieren} und keine Folgen verarbeiten.
+    \textbf{Warum die GRU 17 Jahre nach dem LSTM, obwohl sie einfacher ist?} Sie ist keine
+    Vorstufe, sondern eine Vereinfachung \emph{des LSTM}: cell und hidden state zusammen,
+    forget und input Gate zu einem Update Gate gekoppelt ($z_t$ und $1-z_t$), output Gate
+    gestrichen. Dazu waren RNNs von 1997 bis etwa 2010 kaum im Einsatz, und das LSTM von
+    1997 hatte noch kein forget Gate (erst 2000, Gers et al.). Die GRU kam 2014 (Cho et al.)
+    aus der maschinellen Übersetzung, als man RNNs im Großen trainierte und es billiger
+    haben wollte; sie ist etwa so gut wie das LSTM (Chung et al., 2014).
+    Bill Gates 2018: „huge milestone in advancing artificial intelligence“ -- weil
     OpenAI mit LSTMs Dota 2 gewann. AlphaStar (StarCraft 2, 2019) war auch LSTM-basiert.
     Und dann kam etwas, das gar keine Rekurrenz mehr hat.}
 \end{frame}
 
 % ------------------------------------------------------------------ Transformer
 \begin{frame}
-  \frametitle{Wie misst man Übersetzungsqualität?}
+  \frametitle{Übersetzung}
 
   \begin{center}
-    \Large BLEU (2001)
+    \Large Google Translate gibt es seit 2006, seit 2016 mit LSTM-Netzen.\\[14pt]
+    Menschen bewerten Übersetzungen: gut, aber teuer.\\[6pt]
+    Ein Programm als Bewerter: \textbf{BLEU} (2001)\\[16pt]
+    \footnotesize BLEU ist das geometrische Mittel der $n$-Gramm-Präzisionen,
+    mal Strafterm für kurze Übersetzungen.\\[4pt]
+    Präzision = Anteil der Treffer unter dem, was ausgegeben wurde: hier der Anteil der
+    $n$-Gramme der Maschinenübersetzung, die auch in der menschlichen Übersetzung stehen.
   \end{center}
 
-  \bigskip
-  \begin{center}
-    \normalsize geometrisches Mittel der $n$-Gramm-Präzisionen,\\
-    mal einem Strafterm für zu kurze Übersetzungen.
-  \end{center}
-
-  \note{„The closer a machine translation is to a professional human translation, the
+  \note{BLEU ist das geometrische Mittel der $n$-Gramm-Präzisionen, mal einem Strafterm für
+    zu kurze Übersetzungen -- die Formel braucht es hier nicht.
+    „The closer a machine translation is to a professional human translation, the
     better it is.“ Menschliche Bewertung ist gut, aber teuer.
     Wichtig für die Einordnung: 41.8 „BLEU“ heißt 0,418. sacreBLEU ist die
     Standard-Implementierung. Und das WMT19-Modell aus VL 3 ist ein Nachfolger genau
@@ -188,8 +354,20 @@ class MyModel(nn.Module):
   \frametitle{2017: Attention is all you need}
 
   \begin{center}
-    \Huge
+    \normalsize
+    $Q$, $K$, $V$ werden aus der Eingabe $X$ (den Token-Vektoren) berechnet:\\[4pt]
+    $Q = XW_Q,\quad K = XW_K,\quad V = XW_V$ \quad (drei gelernte Matrizen)
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \huge
     $\operatorname{Attention}(Q,K,V) = \operatorname{sm}\!\left(\dfrac{QK^T}{\sqrt{d_k}}\right)V$
+  \end{center}
+
+  \begin{center}
+    \normalsize
+    Das Ergebnis ist für jedes Token ein neuer Vektor, der in einem MLP weiterverarbeitet wird.
   \end{center}
 
   \note{\textbf{Die Formel langsam lesen.} $Q$, $K$, $V$ sind lineare Projektionen der
@@ -203,21 +381,140 @@ class MyModel(nn.Module):
 \end{frame}
 
 \begin{frame}
-  \frametitle{Was ein Transformer-Block enthält}
+  \frametitle{Ein Transformer-Block}
 
   \begin{center}
-    \Large
-    Multi-Head Self-Attention\\[8pt]
-    MLP\\[8pt]
-    Residual Connections\\[8pt]
-    Layer-Normalisierung
+    \includegraphics[height=0.64\textheight]{vl10-transformer-block.png}
   \end{center}
 
   \note{Encoder-Stapel und Decoder-Stapel, beide aus identischen Blöcken dieser Bauart.
     Alles darin kennen wir schon -- Skalarprodukt, MLP, Skip Connections, Normalisierung.
     Neu ist nur, \emph{wer} mit \emph{wem} redet.
-    Wer das Bild will: Figure 1 in Vaswani et al. Eine annotierte, ausführbare Fassung ist
+    Das Bild ist Figure 1 in Vaswani et al., vereinfacht (nur der Encoder-Block, ohne Masking und Cross-Attention). Eine annotierte, ausführbare Fassung ist
     \emph{The Annotated Transformer}.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Encoder und Decoder}
+
+  \begin{center}
+    \normalsize
+    \begin{tabular}{@{}lll@{}}
+       & \textbf{Encoder} & \textbf{Decoder}\\[6pt]
+      Aufgabe & die Eingabe \emph{verstehen} & die Ausgabe \emph{erzeugen}\\[4pt]
+      Attention & jedes Token sieht alle anderen & jedes Token sieht nur die früheren\\[4pt]
+      Beispiel & BERT & GPT
+    \end{tabular}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    Übersetzung (2017): Satz in Sprache A $\rightarrow$ Encoder $\rightarrow$ Decoder $\rightarrow$ Satz in Sprache B
+  \end{center}
+
+  \note{Beide Teile bestehen aus Blöcken wie auf der Folie davor. Der Unterschied liegt
+    in der \emph{Maske}: Im Encoder darf jedes Token auf alle anderen schauen, auch auf
+    spätere -- die Eingabe liegt ja komplett vor. Im Decoder wird die Ausgabe Token für
+    Token erzeugt, also darf ein Token nur auf die vorherigen schauen (sonst würde es
+    abschreiben, was als Nächstes kommt); technisch wird die Attention-Matrix oberhalb der
+    Diagonale auf $-\infty$ gesetzt, bevor der Softmax kommt. Im Original von 2017 hat der
+    Decoder zusätzlich eine Cross-Attention auf die Ausgabe des Encoders: So sieht er den
+    Ausgangssatz. GPT hat nur den Decoder-Teil (ohne Cross-Attention), BERT nur den
+    Encoder. Deshalb heißt die Schicht im Code \texttt{TransformerEncoderLayer}: Das Modell
+    ist \emph{encoder-only}, jedes Token sieht alle anderen und es gibt keine Maske.
+    Für ein Modell, das Text fortsetzt, bräuchte man das Gegenstück mit Maske (GPT).}
+\end{frame}
+
+\begin{frame}[fragile]
+  \frametitle{Transformer praktisch}
+
+  \begin{lstlisting}
+class MyModel(nn.Module):
+    def __init__(self, vocab_size, max_len, d_model, output_size):
+        super().__init__()
+        self.embed = nn.Embedding(vocab_size, d_model)
+        self.pos = nn.Embedding(max_len, d_model)
+        layer = nn.TransformerEncoderLayer(
+            d_model, nhead=4, batch_first=True)
+        self.encoder = nn.TransformerEncoder(layer, num_layers=2)
+        self.label = nn.Linear(d_model, output_size)
+
+    def forward(self, tokens):
+        x = self.embed(tokens) + self.pos(torch.arange(tokens.size(1)))
+        return self.label(self.encoder(x))
+  \end{lstlisting}
+
+  \note{Dasselbe Muster wie beim LSTM: Sequenz von Vektoren hinein, Sequenz von Vektoren
+    heraus, darauf ein linearer Layer. Neu sind zwei Dinge. Erstens die Token-IDs aus dem
+    Tokenizer werden über \texttt{nn.Embedding} zu Vektoren (die Tabelle, die aus
+    word2vec bekannt ist). Zweitens die Positionskodierung: Hier eine \emph{gelernte}
+    Embedding-Tabelle für die Positionen $0, 1, 2, \dots$, die einfach \emph{addiert} wird
+    (wie bei GPT). \texttt{nn.TransformerEncoderLayer} ist genau der Block von der Folie
+    davor: Multi-Head Self-Attention, MLP, Residual Connections, Layer-Norm;
+    \texttt{nhead} ist die Zahl der Köpfe, \texttt{num\_layers} das $N\times$ im Bild.
+    Getestet mit PyTorch 2.14: Eingabe $2 \times 10$ Token-IDs, Ausgabe
+    $2 \times 10 \times$ \texttt{output\_size}.
+    Für ein GPT-artiges Modell käme noch eine Maske hinzu, die den Blick auf spätere Tokens
+    verbietet -- das lassen wir hier weg.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Kein Zustand, alles gleichzeitig}
+
+  \begin{center}
+    \begin{tabular}{@{}lll@{}}
+       & \textbf{RNN} & \textbf{Transformer}\\[6pt]
+      Schritt $t$ braucht & Schritt $t-1$ & nur die Eingabe\\[4pt]
+      Gedächtnis & ein Zustandsvektor & jedes Token direkt\\[4pt]
+      Rechnen & nacheinander & alle Positionen gleichzeitig
+    \end{tabular}
+  \end{center}
+
+  \pause
+  \bigskip
+  \begin{center}
+    \large Der Preis: Die Kosten wachsen quadratisch mit der Länge,\\
+    und der Kontext hat eine feste Obergrenze.
+  \end{center}
+
+  \note{Das ist die Kernaussage zum Transformer: Er ist \emph{kein} rekurrentes Modell.
+    Zwei Flaschenhälse des RNN: Es muss nacheinander gerechnet werden (nicht
+    parallelisierbar), und ein einziger Zustandsvektor muss alles tragen. Der Transformer
+    hat beides nicht -- jedes Token sieht jedes andere direkt, und alle Positionen laufen
+    gleichzeitig durch die GPU. Deshalb lässt er sich so groß skalieren: 28,4 BLEU in
+    der Originalarbeit, 41,8 mit einem größeren Modell nach 3,5 Tagen auf acht GPUs.
+    Der Preis: Jedes Token mit jedem verglichen heißt quadratische Kosten in der Länge, und
+    weil es keinen mitlaufenden Zustand gibt, ist der Kontext fest begrenzt -- ein RNN
+    kann prinzipiell beliebig lang weiterlesen. Auch deshalb braucht der Transformer die
+    Positionskodierung (kommt gleich).}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Hund beißt Mann}
+
+  \begin{mitmachfrage}
+    Wir vertauschen „Hund beißt Mann“ zu „Mann beißt Hund“ und schicken beides durch eine
+    Attention-Schicht, \emph{ohne} Positionskodierung.\\[6pt]
+    Was ist mit der Ausgabe für das Token „Hund“?
+    \optionen{Sie ändert sich: die Nachbarn sind jetzt andere}%
+             {Sie bleibt gleich: dieselben Tokens verglichen mit „Hund“}%
+             {Sie ändert sich: die Softmax-Gewichte hängen von der Reihenfolge ab}%
+             {Sie ist nicht definiert: Attention braucht eine Reihenfolge}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort B. Jedes Token fragt \emph{alle} anderen und bildet eine gewichtete Summe; das
+  hängt davon ab, \emph{welche} Tokens da sind, nicht davon, \emph{wo} sie stehen. Für die
+  Schicht sind beide Sätze derselbe Sack Wörter.
+
+  \note{\textbf{Der Zweck ist die Irritation}: „Attention sieht ja alle Wörter, also sieht
+    sie auch ihre Reihenfolge“ ist der Gedanke, der hier kippen soll.
+    \textbf{A} verwechselt „andere Nachbarn“ mit „andere Positionen“ -- die Menge der
+    Nachbarn ist dieselbe. \textbf{C} unterstellt, die Position stecke irgendwo im Softmax;
+    dort stehen nur Skalarprodukte der Vektoren, und die enthalten keine Position.
+    \textbf{D} ist das Gegenteil des Denkfehlers (die Schicht läuft problemlos, und das
+    ist das Tückische, wie beim doppelten Softmax in VL 8).
+    Nach der Auflösung direkt weiter: Was machen wir dagegen?}
 \end{frame}
 
 \begin{frame}
@@ -225,14 +522,41 @@ class MyModel(nn.Module):
 
   \begin{center}
     \Large
-    Attention ist \emph{permutationsinvariant}.\\[16pt]
+    Attention ist \emph{permutationsäquivariant}:\\
+    Die Ausgabe wird mitpermutiert.\\[16pt]
     Also: Positionskodierung addieren.
   \end{center}
 
-  \note{Das ist die Frage, die man selbst stellen sollte, wenn sie nicht kommt: Wenn jedes
-    Token mit jedem redet -- woher weiß das Modell, was vorne und hinten ist?
-    Antwort: Jedes Token bekommt eine Positionskodierung addiert. Bei GPT ist sie gelernt,
-    im Originalpaper sind es Sinus- und Kosinusfunktionen.}
+  \note{Die Folge aus der Frage eben: Wenn jedes Token mit jedem redet, woher weiß das
+    Modell dann, was vorne und hinten ist? Jedes Token bekommt eine Positionskodierung
+    addiert. Bei GPT ist sie gelernt, im Originalpaper sind es Sinus- und
+    Kosinusfunktionen.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Woher kommt das Label?}
+
+  \begin{mitmachfrage}
+    GPT lernt, das nächste Token vorherzusagen, auf riesigen Mengen Text aus dem Netz.
+    \\[6pt]
+    Woher kommen die Label für dieses Training?
+    \optionen{Menschen haben Millionen Sätze von Hand markiert}%
+             {Aus dem Text selbst: das nächste Token ist das Label}%
+             {Aus einem kleineren Modell, das sie vorher erzeugt}%
+             {Es gibt keine Label, also kann kein Loss berechnet werden}
+  \end{mitmachfrage}
+  \pause
+  \vfill
+  \antwort B. Das Label steckt im Text: Man schneidet ab, rät das nächste Token und
+  vergleicht mit dem, was dort wirklich steht -- derselbe Trick wie beim Autoencoder, wo
+  die Eingabe das Ziel war.
+
+  \note{Rückgriff auf die erste Frage von VL 8 (\emph{Womit wird die Ausgabe verglichen?}).
+    \textbf{A} ist die Vorstellung, die man aus dem Klassifikationsteil mitbringt: Label
+    sind teuer und von Menschen gemacht -- bei dieser Größe wäre das gar nicht machbar.
+    \textbf{C} klingt nach Destillation (kommt noch) und verschiebt nur die Frage.
+    \textbf{D} ist die Folgerung aus dem Wort „unsupervised“, wenn man es wörtlich nimmt:
+    ohne Label kein Loss. Deshalb ist „self-supervised“ der präzisere Begriff.}
 \end{frame}
 
 \begin{frame}
@@ -245,11 +569,39 @@ class MyModel(nn.Module):
     BPE als Tokenizer, gelernte Positionen, begrenzter Kontext
   \end{center}
 
+  \vfill
+  \begin{center}
+    \normalsize Layer für Layer ansehen: \href{https://bbycroft.net/llm}{\color{eidlbrand}bbycroft.net/llm}
+  \end{center}
+
   \note{Generative Pretrained Transformer. Varianten: GPT-2, GPT-J, GPT-NeoX, Llama.
     \emph{Self}-supervised ist der präzisere Begriff: Das Label ist das nächste Token,
     also steckt es schon in den Daten -- dieselbe Idee wie beim Autoencoder.
-    Visualisierung Layer für Layer: bbycroft.net/llm -- das lohnt sich im Browser, wenn
+    Visualisierung Layer für Layer: bbycroft.net/llm (auf der Folie klickbar) -- das lohnt sich im Browser, wenn
     Zeit ist.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Warum kann das auch Code?}
+
+  \begin{center}
+    \Large
+    Code generieren $\approx$\\[6pt]
+    Natürliche Sprache in Programmcode \emph{übersetzen}
+  \end{center}
+
+  \bigskip
+  \begin{center}
+    \normalsize Der Transformer kommt aus der Übersetzung (2017):\\
+    Eingabe in einer Sprache, Ausgabe in einer anderen.
+  \end{center}
+
+  \note{Das Mantra erklärt, warum ein Modell, das für Sprachübersetzung gebaut wurde, auch
+    Code schreiben kann: Eine Aufgabenbeschreibung auf Deutsch oder Englisch ist die
+    Quellsprache, das Programm die Zielsprache. Bei GPT fällt der Encoder weg -- die Eingabe
+    steht einfach als Anfang desselben Textes, die Ausgabe ist die Fortsetzung. Dass es
+    Code gut kann, liegt auch daran, dass Code im Training in riesigen Mengen vorkommt und
+    sehr regelmäßig ist.}
 \end{frame}
 
 \begin{frame}
@@ -273,48 +625,70 @@ class MyModel(nn.Module):
 \end{frame}
 
 \begin{frame}
-  \frametitle{BERT}
+  \frametitle{BPE von Hand}
 
   \begin{center}
-    \Large
-    \emph{Encoder-only}\\[12pt]
-    Masked Language Modeling + nächster Satz\\[12pt]
-    \normalsize Kontext in \emph{beide} Richtungen
+    \small
+    Korpus: \texttt{low} (5$\times$), \texttt{lower} (2$\times$), \texttt{newest} (6$\times$), \texttt{widest} (3$\times$);
+    Start: jeder Buchstabe ein Token\\[8pt]
+    \begin{tabular}{@{}clrl@{}}
+      \textbf{Schritt} & \textbf{häufigstes Paar} & \textbf{Anzahl} & \textbf{neues Token}\\[2pt]
+      1 & \texttt{e} + \texttt{s}     & 9 & \texttt{es}\\
+      2 & \texttt{es} + \texttt{t}    & 9 & \texttt{est}\\
+      3 & \texttt{l} + \texttt{o}     & 7 & \texttt{lo}\\
+      4 & \texttt{lo} + \texttt{w}    & 7 & \texttt{low}\\
+      5 & \texttt{n} + \texttt{e}     & 6 & \texttt{ne}\\
+      6 & \texttt{ne} + \texttt{w}    & 6 & \texttt{new}\\
+      7 & \texttt{new} + \texttt{est} & 6 & \texttt{newest}
+    \end{tabular}\\[8pt]
+    Danach: \texttt{low} $|$ \texttt{low e r} $|$ \texttt{newest} $|$ \texttt{w i d est}
   \end{center}
 
-  \note{Masked Language Modeling ist word2vec mit Transformer -- die Lücke wird
-    vorhergesagt, aber mit Kontext von links \emph{und} rechts. Deshalb das B für
-    bidirectional.
-    Bei gleicher Größe besser als GPT für Klassifikationsaufgaben; nicht zwangsläufig
-    generativ.
-    DistilBERT aus VL 3 ist genau davon die destillierte Variante.}
+  \note{Das Beispiel ist das aus Sennrich et al. 2016 (ohne Wortende-Marke), von Hand und
+    per Skript nachgerechnet. Bei Gleichstand der Häufigkeit ist die Wahl beliebig; hier
+    wurde das zuerst gefundene Paar genommen, ein anderer Gleichstand-Entscheid ergibt eine
+    andere Reihenfolge, aber ähnliche Token. Was man sieht: \texttt{est} entsteht zuerst,
+    weil es in zwei Wörtern vorkommt (9$\times$), \texttt{lower} zerfällt in das bekannte
+    \texttt{low} plus Reste, und das seltene \texttt{widest} bleibt fast in Buchstaben.
+    Genau das passiert in groß mit GPT-4: häufige Wörter ein Token, seltene Stücke.}
 \end{frame}
 
 \begin{frame}
-  \frametitle{ViT: ein Bild als Satz}
+  \frametitle{Was der Tokenizer mit dem Modell macht}
 
   \begin{center}
-    \Large
-    Bild in Patches rastern\\[10pt]
-    jeder Patch ist ein Token\\[10pt]
-    2D-Positionskodierung
+    \small
+    \begin{tabular}{@{}ll@{}}
+      „The cat sat on the mat.“ & 7 Token\\
+      „Die Katze saß auf der Matte.“ & 9 Token\\[6pt]
+      „strawberry“ & str | aw | berry\\
+      „12345678“ & 123 | 456 | 78\\
+      „Donaudampfschifffahrtsgesellschaft“ & 13 Token
+    \end{tabular}
   \end{center}
 
   \bigskip
   \begin{center}
-    \normalsize „An Image is Worth 16x16 Words“
+    \normalsize Das Modell sieht Token, keine Buchstaben und keine Ziffern.
   \end{center}
 
-  \note{Ansonsten ein ganz normaler Transformer. Für Klassifikation manchmal besser als
-    CNNs -- was die Frage aufwirft, wozu man CNNs noch braucht. Antwort nächste Woche.}
+  \note{Gemessen mit tiktoken (cl100k\_base, der BPE von GPT-4), 15.12.2026. Kosten,
+    Kontextlänge und Rechenaufwand zählen alle in Token, nicht in Wörtern: Derselbe
+    Satz kostet auf Deutsch mehr Token als auf Englisch, weil das Vokabular überwiegend aus
+    englischem Text gelernt wurde. Zahlen zerfallen in Dreierblöcke. Ein seltenes langes Wort zerfällt in
+    viele kurze Stücke. Das ist eine verbreitete Erklärung dafür, warum Modelle bei
+    Aufgaben wie Buchstabenzählen oder Ziffernrechnen stolpern: Die Information, die sie
+    brauchen, steckt nicht in der Darstellung, die sie bekommen. Live ausprobieren:
+    tiktokenizer.vercel.app oder platform.openai.com/tokenizer.}
 \end{frame}
 
 \begin{frame}
   \frametitle{Vor der Winterpause}
 
   \begin{itemize}\setlength{\itemsep}{8pt}
-  \item Das Übungsblatt (Faltung) hat bis \textbf{13.01.} Zeit
+  \item Das neue Übungsblatt hat bis \textbf{13.01.} Zeit
   \item Nutzen Sie die Pause als Pause
+  \item Oder lösen Sie zur Übung die Aufgaben vom Weihnachtsblatt (ohne Abgabe, Musterlösung gibt's später)
   \end{itemize}
 
   \bigskip
@@ -326,6 +700,40 @@ class MyModel(nn.Module):
     Ferien arbeiten muss.
     Die erste Übung im Januar ist eine Fragestunde -- Fragen dafür kann man vorab in der
     ILIAS-Umfrage sammeln, die dafür freigeschaltet ist.}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Danke für Ihre Aufmerksamkeit}
+  \framesubtitle{Fragen?}
+
+  \textbf{Weiterlesen} -- beides frei verfügbar:
+  \begin{itemize}\setlength{\itemsep}{3pt}\small
+  \item Prince, \emph{Understanding Deep Learning}, Kap. 12 (Transformer):
+    \href{https://udlbook.github.io/udlbook/}{\texttt{udlbook.github.io/udlbook}}
+  \item Vaswani u.a., \emph{Attention Is All You Need}:
+    \href{https://arxiv.org/abs/1706.03762}{\texttt{arxiv.org/abs/1706.03762}}
+  \end{itemize}
+
+  \smallskip
+  \textbf{Weiterarbeiten} -- zu beiden Kapiteln dieser Sitzung:
+  \begin{itemize}\setlength{\itemsep}{3pt}\small
+  \item Kapitel im Skript:
+    \href{https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/rnn/}{\texttt{eidl-skript/rnn}}
+    und \href{https://eidl-skript-131e30.pages.cs.uni-duesseldorf.de/transformer/}{\texttt{eidl-skript/transformer}}
+  \item Selbsttest mit Rückmeldung:
+    \href{https://assess.konradvoelkel.com/eidl/rnn/}{\texttt{assess.konradvoelkel.com/eidl/rnn}} und
+    \href{https://assess.konradvoelkel.com/eidl/transformer/}{\texttt{.../transformer}}
+  \item Fragen zum Kapitel, öffentlich lesbar:
+    \href{https://hai.konradvoelkel.com/eidl/f/kapitel/rnn/}{\texttt{hai.konradvoelkel.com/eidl/f/kapitel/}}
+    \textrm{mit} \href{https://hai.konradvoelkel.com/eidl/f/kapitel/rnn/}{\texttt{rnn}}
+    \textrm{oder} \href{https://hai.konradvoelkel.com/eidl/f/kapitel/transformer/}{\texttt{transformer}}
+  \item Alles andere: Rocket.Chat \texttt{\#eidl-2026}
+  \end{itemize}
+
+  \note{Die Schlussfolie bleibt stehen, solange Fragen kommen. Diese Sitzung deckt zwei
+    Kapitel ab, deshalb steht jede Adresse zweimal. Die Adresse der Kapitel stimmt mit
+    den Dateinamen ohne Nummer überein (\texttt{19-rnn}, \texttt{20-transformer}); vor dem
+    Hochladen einmal anklicken.}
 \end{frame}
 
 \end{document}
